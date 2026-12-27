@@ -49,7 +49,14 @@ export default function Page() {
       setLoginError(koreanAuthError(e));
       window.history.replaceState(null, '', window.location.pathname);
     }
-    checkAuth();
+    const hadCode = q.has('code');
+    checkAuth().then(async () => {
+      // 구글에서 돌아왔는데 로그인이 안 붙었으면 조용히 넘어가지 말고 알려준다
+      if (hadCode && !(await api.getUserId())) {
+        setLoginError('로그인을 마치지 못했어요. 버튼을 한 번 더 눌러주세요.');
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    });
     return api.onAuthChange(checkAuth);
   }, [api, checkAuth]);
 

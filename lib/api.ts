@@ -174,7 +174,10 @@ function demoApi(): Api {
 
 let api: Api | null = null;
 export function getApi(): Api {
-  if (!api) api = URL && KEY ? supabaseApi(createClient(URL, KEY)) : demoApi();
+  if (!api) api = URL && KEY ? supabaseApi(createClient(URL, KEY, {
+    // 로그인 표를 주소의 # 뒤가 아니라 ? 뒤(code)로 받는다. 일부 휴대폰 브라우저가 # 뒤를 잃어버림.
+    auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
+  })) : demoApi();
   return api;
 }
 
