@@ -116,9 +116,16 @@ button:disabled { cursor: default; }
 
 /* 참가 번호표 */
 .ticket { background: linear-gradient(160deg, var(--pink), #A8126F); border-radius: 20px; transform: rotate(-2deg); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45); margin: 8px 6px 0; }
-.ticket-head { padding: 14px 20px 6px; display: flex; justify-content: space-between; font-family: var(--num); font-size: 13px; }
+.ticket-head { padding: 16px 20px 6px; display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 700; }
+.ticket-title { font-family: var(--head); font-weight: 400; font-size: 22px; letter-spacing: 0.5px; }
 .ticket-num { font-family: var(--num); font-size: 120px; line-height: 1; color: var(--yellow); text-shadow: 4px 4px 0 #6B0A47; }
-.ticket-foot { border-top: 2px dashed rgba(255, 255, 255, 0.45); padding: 12px 20px 14px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+.ticket-foot { border-top: 2px dashed rgba(255, 255, 255, 0.45); padding: 12px 18px 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ticket-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ticket-who-label { font-size: 12px; font-weight: 700; opacity: 0.8; }
+.ticket-who-name { font-family: var(--head); font-size: 22px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 선택 완료 도장: 노란 이중 테두리, 기울어져 찍힘 */
+.ticket-stamp { flex: none; font-family: var(--head); font-size: 19px; color: var(--yellow); padding: 6px 12px; border: 3px solid var(--yellow); border-radius: 10px; box-shadow: inset 0 0 0 2px #B3146F, inset 0 0 0 4px rgba(255, 230, 0, 0.85); transform: rotate(-14deg); opacity: 0.92; margin: -14px 2px -6px 0; animation: stampIn 0.38s cubic-bezier(0.2, 1.5, 0.4, 1) 0.25s both; }
+@keyframes stampIn { from { transform: rotate(-14deg) scale(1.9); opacity: 0; } to { transform: rotate(-14deg) scale(1); opacity: 0.92; } }
 
 /* 공개 */
 .slot { position: relative; background: var(--panel); border-radius: 20px; padding: 12px 14px 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: box-shadow 0.12s, border-color 0.12s; }

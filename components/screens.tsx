@@ -212,8 +212,8 @@ export function PickScreen({ round, left, count, lastHour, onSubmit, lastClosed,
 }
 
 /* ─────────── 확정 후 ─────────── */
-export function SealedScreen({ round, left, count, lastHour, mine, lastClosed, onShowLast }: {
-  round: string; left: number; count: number; lastHour: number; mine: number;
+export function SealedScreen({ round, left, count, lastHour, mine, nickname, lastClosed, onShowLast }: {
+  round: string; left: number; count: number; lastHour: number; mine: number; nickname: string | null;
   lastClosed: string | null; onShowLast: () => void;
 }) {
   return (
@@ -221,14 +221,20 @@ export function SealedScreen({ round, left, count, lastHour, mine, lastClosed, o
       <Header right={roundLabel(round)} />
       <CountdownPanel label="공개까지" left={left} count={count} lastHour={lastHour} />
       <div className="ticket">
-        <div className="ticket-head"><span>참가 번호표</span><span>{roundLabel(round)}</span></div>
+        <div className="ticket-head"><span className="ticket-title">참가 번호표</span><span>{roundLabel(round)}</span></div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '2px 0 14px' }}>
           <span style={{ fontSize: 13, fontWeight: 700, opacity: 0.85 }}>내 숫자</span>
           <span className="ticket-num">{mine}</span>
         </div>
-        <div className="ticket-foot"><span>선택 완료</span><span>밤 12시 공개</span></div>
+        <div className="ticket-foot">
+          <span className="ticket-who"><span className="ticket-who-label">참가자</span><span className="ticket-who-name">{nickname ?? '나'}</span></span>
+          <span className="ticket-stamp" aria-label="선택 완료">선택 완료</span>
+        </div>
       </div>
-      <p className="head" style={{ margin: '6px 0 0', fontSize: 20, textAlign: 'center' }}>나와 같은 숫자를 고른 사람이 없기를</p>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, marginTop: 6 }}>
+        <span className="small muted">결과는 밤 12시에 공개돼요</span>
+        <p className="head" style={{ margin: 0, fontSize: 20, textAlign: 'center' }}>나와 같은 숫자를 고른 사람이 없기를</p>
+      </div>
       <div className="grow" />
       {lastClosed && <button className="linkbtn" style={{ alignSelf: 'center' }} onClick={onShowLast}>{roundLabel(lastClosed)} 판 결과 보기</button>}
     </main>

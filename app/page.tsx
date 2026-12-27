@@ -23,6 +23,7 @@ export default function Page() {
   const [lastClosed, setLastClosed] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [nickname, setNickname] = useState<string | null>(null);
   const loadedRound = useRef<string | null>(null);
 
   const say = useCallback((msg: string) => { setToast(msg); setTimeout(() => setToast(null), 2800); }, []);
@@ -39,6 +40,7 @@ export default function Page() {
       return;
     }
     const nick = await api.getNickname();
+    setNickname(nick);
     setPhase(nick ? 'home' : 'nickname');
   }, [api]);
   useEffect(() => {
@@ -117,7 +119,7 @@ export default function Page() {
 
   if (phase === 'loading') return <main className="app" />;
   if (phase === 'login') return <LoginScreen key={loginError ?? ''} demo={api.demo} initialError={loginError} onGoogle={api.signInWithGoogle} onSend={api.sendCode} onVerify={api.verifyCode} />;
-  if (phase === 'nickname') return <NicknameScreen onSave={async (n) => { const e = await api.saveNickname(n); if (!e) setPhase('home'); return e; }} />;
+  if (phase === 'nickname') return <NicknameScreen onSave={async (n) => { const e = await api.saveNickname(n); if (!e) { setNickname(n); setPhase('home'); } return e; }} />;
 
   return (
     <>
@@ -126,7 +128,7 @@ export default function Page() {
       ) : view === 'result' && shown ? (
         <ResultScreen summary={shown.summary} mine={shown.mine} onReplay={() => setView('reveal')} onBack={() => setView('play')} />
       ) : myPick ? (
-        <SealedScreen round={round} left={left} count={stats.total} lastHour={stats.lastHour} mine={myPick} lastClosed={lastClosed} onShowLast={() => lastClosed && openResult(lastClosed, false)} />
+        <SealedScreen round={round} left={left} count={stats.total} lastHour={stats.lastHour} mine={myPick} nickname={nickname} lastClosed={lastClosed} onShowLast={() => lastClosed && openResult(lastClosed, false)} />
       ) : (
         <PickScreen round={round} left={left} count={stats.total} lastHour={stats.lastHour} onSubmit={submit} lastClosed={lastClosed} onShowLast={() => lastClosed && openResult(lastClosed, false)} />
       )}
