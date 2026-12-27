@@ -32,8 +32,9 @@ export interface Api {
   lastClosedRound(): Promise<string | null>;
 }
 
-const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// Vercel에 붙여넣을 때 줄바꿈·공백이 섞이면 요청이 'Invalid value'로 실패한다. 공백을 모두 지운다.
+const URL = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\s/g, '').replace(/\/+$/, '') || undefined;
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.replace(/\s/g, '') || undefined;
 
 export function koreanAuthError(msg: string): string {
   if (/HANDONG_ONLY|Database error saving new user|not allowed/i.test(msg)) return '한동대 계정(@handong.ac.kr, @handong.edu)으로만 들어올 수 있어요. 다른 구글 계정으로 로그인됐다면 한동대 계정을 골라주세요.';
