@@ -87,7 +87,7 @@ export function LoginScreen({ demo, initialError, onGoogle, onSend, onVerify }: 
     <main className="app" style={{ justifyContent: 'center', gap: 22 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <span className="logo" style={{ fontSize: 40 }}>UNIQUE 100</span>
-        <p className="head" style={{ margin: 0, fontSize: 26, lineHeight: 1.3 }}>아무와도 안 겹친<br /><span style={{ color: 'var(--yellow)' }}>가장 큰 숫자</span>가 이겨요</p>
+        <p className="head" style={{ margin: 0, fontSize: 26, lineHeight: 1.3 }}>아무와도 안 겹친<br /><span style={{ color: 'var(--yellow)' }}>가장 큰 숫자</span>를 골라라</p>
         <p className="muted" style={{ margin: 0, fontSize: 15 }}>1~100 중 하나 · 하루 한 판 · 매일 밤 12시 결과 발표</p>
       </div>
       {mode === 'google' && (
