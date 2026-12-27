@@ -17,6 +17,7 @@ export interface Api {
   demo: boolean;
   getUserId(): Promise<string | null>;
   getEmail(): Promise<string | null>;
+  authDebug(): Promise<string>;
   signInWithGoogle(): Promise<string | null>;
   onAuthChange(cb: () => void): () => void;
   sendCode(email: string): Promise<string | null>;
@@ -48,6 +49,20 @@ function supabaseApi(sb: SupabaseClient): Api {
     demo: false,
     getUserId: uid,
     async getEmail() { return (await sb.auth.getSession()).data.session?.user.email ?? null; },
+    // 로그인이 안 붙었을 때 원인을 짧게 보여주기 위한 점검
+    async authDebug() {
+      const parts: string[] = [];
+      const init = await sb.auth.initialize();
+      parts.push('init:' + (init.error ? init.error.message.slice(0, 60) : 'ok'));
+      let saved = 0;
+      try { saved = Object.keys(localStorage).filter((k) => k.includes('code-verifier')).length; } catch { saved = -1; }
+      parts.push('saved:' + saved);
+      try {
+        const r = await fetch(URL + '/auth/v1/health', { headers: { apikey: KEY! } });
+        parts.push('net:' + r.status);
+      } catch (e) { parts.push('net:fail ' + String(e).slice(0, 40)); }
+      return parts.join(' / ');
+    },
     async signInWithGoogle() {
       const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
@@ -131,6 +146,7 @@ function demoApi(): Api {
     demo: true,
     async getUserId() { return store.get<string | null>('user', null); },
     async getEmail() { return store.get<string | null>('user', null) ? 'demo@handong.ac.kr' : null; },
+    async authDebug() { return 'demo'; },
     async signInWithGoogle() { store.set('user', 'demo-user'); fire(); return null; },
     onAuthChange(cb) { listeners.add(cb); return () => listeners.delete(cb); },
     async sendCode(email) { store.set('pendingEmail', email); return null; },

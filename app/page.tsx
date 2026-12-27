@@ -53,7 +53,8 @@ export default function Page() {
     checkAuth().then(async () => {
       // 구글에서 돌아왔는데 로그인이 안 붙었으면 조용히 넘어가지 말고 알려준다
       if (hadCode && !(await api.getUserId())) {
-        setLoginError('로그인을 마치지 못했어요. 버튼을 한 번 더 눌러주세요.');
+        const why = await api.authDebug();
+        setLoginError('로그인을 마치지 못했어요. 이 문구를 캡처해서 보내주세요. [' + why + ']');
         window.history.replaceState(null, '', window.location.pathname);
       }
     });
