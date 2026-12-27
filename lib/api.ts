@@ -193,7 +193,16 @@ function demoApi(): Api {
 }
 
 let api: Api | null = null;
+/** 주소에 ?preview 가 붙으면 실제 기록을 건드리지 않는 미리보기(가짜 데이터)로 처음 화면부터 연다 */
+function isPreview(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (!new URLSearchParams(window.location.search).has('preview')) return false;
+  try { Object.keys(localStorage).filter((k) => k.startsWith('u100:')).forEach((k) => localStorage.removeItem(k)); } catch { /* 무시 */ }
+  return true;
+}
+
 export function getApi(): Api {
+  if (!api && isPreview()) api = demoApi();
   if (!api) api = URL && KEY ? supabaseApi(createClient(URL, KEY, {
     // 로그인 표를 주소의 # 뒤가 아니라 ? 뒤(code)로 받는다. 일부 휴대폰 브라우저가 # 뒤를 잃어버림.
     auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },

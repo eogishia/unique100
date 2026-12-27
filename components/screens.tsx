@@ -96,7 +96,7 @@ export function LoginScreen({ demo, initialError, onGoogle, onSend, onVerify }: 
           <p className="small muted" style={{ margin: 0 }}>한동대 계정(@handong.ac.kr, @handong.edu)으로만 참여할 수 있어요. 한 사람이 한 계정으로 공정하게 겨뤄요.</p>
           {err && <p className="error" style={{ margin: 0 }}>{err}</p>}
           <button className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => { setMode('email'); setErr(null); }}>구글 로그인이 안 되면 메일 코드로 들어가기</button>
-          {demo && <p className="small muted" style={{ margin: 0 }}>데모 모드예요. 버튼을 누르면 바로 들어가요.</p>}
+          {demo && <p className="small muted" style={{ margin: 0 }}>미리보기예요. 가짜 데이터라 실제 기록에는 남지 않아요.</p>}
         </div>
       )}
       <a href="/privacy" className="linkbtn" style={{ alignSelf: 'flex-start' }}>개인정보처리방침</a>
