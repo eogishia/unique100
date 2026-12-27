@@ -42,9 +42,9 @@ const KEY: string | undefined = DEMO ? undefined : 'eyJhbGciOiJIUzI1NiIsInR5cCI6
 export function koreanAuthError(msg: string): string {
   if (/HANDONG_ONLY|Database error saving new user|not allowed/i.test(msg)) return '한동대 계정(@handong.ac.kr, @handong.edu)으로만 들어올 수 있어요. 다른 구글 계정으로 로그인됐다면 한동대 계정을 골라주세요.';
   if (/access_denied|cancel/i.test(msg)) return '로그인을 취소했어요.';
-  if (/rate limit|too many/i.test(msg)) return '메일을 너무 자주 요청했어요. 잠시 뒤 다시 시도하세요.';
+  if (/rate limit|too many/i.test(msg)) return '메일을 너무 자주 요청했어요. 잠시 뒤에 다시 해주세요.';
   if (/expired|invalid/i.test(msg)) return '코드가 맞지 않거나 만료됐어요. 메일의 최신 코드를 입력하세요.';
-  return '문제가 생겼어요. 잠시 뒤 다시 시도하세요.';
+  return '문제가 생겼어요. 잠시 뒤에 다시 해주세요.';
 }
 
 function supabaseApi(sb: SupabaseClient): Api {
@@ -98,12 +98,12 @@ function supabaseApi(sb: SupabaseClient): Api {
     },
     async saveNickname(nickname) {
       const id = await uid();
-      if (!id) return '로그인이 풀렸어요. 다시 로그인하세요.';
+      if (!id) return '로그인이 풀렸어요. 다시 로그인해주세요.';
       const { error } = await sb.from('profiles').upsert({ id, nickname });
       if (!error) return null;
       if (error.code === '23505') return '이미 누가 쓰고 있는 닉네임이에요.';
       if (error.code === '23514') return '닉네임은 2~12자로 정해주세요.';
-      return '저장하지 못했어요. 다시 시도하세요.';
+      return '저장하지 못했어요. 다시 눌러주세요.';
     },
     async getMyPick(round) {
       const id = await uid();

@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getApi, seen, demoSeedYesterday, koreanAuthError, type Summary } from '@/lib/api';
-import { currentRound, deadline, addDays, roundLabel, HANDONG_EMAIL } from '@/lib/game';
+import { currentRound, deadline, addDays, roundLabel, withRo, HANDONG_EMAIL } from '@/lib/game';
 import { useNow } from '@/components/bits';
 import { LoginScreen, NicknameScreen, PickScreen, SealedScreen, RevealScreen, ResultScreen } from '@/components/screens';
 
@@ -65,7 +65,7 @@ export default function Page() {
 
   const openResult = useCallback(async (r: string, withReveal: boolean) => {
     const [summary, mine] = await Promise.all([api.summary(r), api.getMyPick(r)]);
-    if (!summary) { say('아직 결과가 공개되지 않았어요.'); return; }
+    if (!summary) { say('아직 결과 발표 전이에요.'); return; }
     setShown({ summary, mine });
     setView(withReveal ? 'reveal' : 'result');
   }, [api, say]);
@@ -86,7 +86,7 @@ export default function Page() {
         // 방금 마감된 판: 서버 시계 여유를 두고 결과를 가져온다
         setTimeout(async () => {
           if (mineThen) { seen.set(lc); openResult(lc, true); }
-          else say(`${roundLabel(lc)} 판 결과가 공개됐어요`);
+          else say(`${roundLabel(lc)} 결과가 발표됐어요`);
         }, 2500);
       } else if (mineThen && !seen.get(lc)) {
         seen.set(lc);
@@ -112,9 +112,9 @@ export default function Page() {
 
   const submit = async (n: number) => {
     const r = await api.submitPick(n);
-    if (r.ok) { setMyPick(n); setStats((s) => ({ ...s, total: s.total + 1 })); say(`${n}(으)로 확정했어요. 밤 12시에 만나요!`); return; }
+    if (r.ok) { setMyPick(n); setStats((s) => ({ ...s, total: s.total + 1 })); say(`${withRo(n)} 확정했어요. 밤 12시에 만나요!`); return; }
     if (r.reason === 'already') { setMyPick(await api.getMyPick(round)); say('이미 오늘 숫자를 확정했어요.'); return; }
-    say('저장하지 못했어요. 다시 시도하세요.');
+    say('저장하지 못했어요. 다시 눌러주세요.');
   };
 
   if (phase === 'loading') return <main className="app" />;

@@ -13,6 +13,13 @@ export function currentRound(ms: number): string {
   return keyOf(new Date(ms + 9 * HOUR));
 }
 
+/** 숫자 뒤 조사: 98로, 100으로, 3으로, 7로 (읽는 소리의 받침 기준, ㄹ 받침은 '로') */
+export function withRo(n: number): string {
+  const last = n % 10;
+  const euro = last === 0 || last === 3 || last === 6; // 십·백, 삼, 육
+  return `${n}${euro ? '으로' : '로'}`;
+}
+
 export function addDays(key: string, n: number): string {
   const [y, m, d] = parse(key);
   return keyOf(new Date(Date.UTC(y, m - 1, d + n)));

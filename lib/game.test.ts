@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyze, currentRound, deadline, addDays, fmtHMS, HANDONG_EMAIL } from './game';
+import { analyze, currentRound, deadline, addDays, fmtHMS, HANDONG_EMAIL, withRo } from './game';
 
 const at = (iso: string) => Date.parse(iso);
 
@@ -10,6 +10,11 @@ test('판 날짜: 한국 시각 밤 12시 전후로 바뀐다', () => {
   assert.equal(currentRound(at('2026-12-28T13:30:00Z')), '2026-12-28'); // 22:30 KST (예전엔 다음 날 판)
   assert.equal(currentRound(at('2026-12-27T16:00:00Z')), '2026-12-28'); // 01:00 KST
   assert.equal(currentRound(at('2026-12-31T15:30:00Z')), '2027-01-01'); // 연말 넘김
+});
+
+test('숫자 뒤 조사', () => {
+  const r = (n: number) => withRo(n);
+  assert.deepEqual([1, 2, 3, 6, 7, 8, 10, 98, 100, 53].map(r), ['1로', '2로', '3으로', '6으로', '7로', '8로', '10으로', '98로', '100으로', '53으로']);
 });
 
 test('마감 시각은 다음 날 0시 KST', () => {
