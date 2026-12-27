@@ -1,4 +1,5 @@
 'use client';
+import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { analyze, roundLabel, HANDONG_EMAIL, MAX_N } from '@/lib/game';
 import type { Summary } from '@/lib/api';
@@ -14,7 +15,7 @@ export function Header({ right }: { right: string }) {
   );
 }
 
-export function CountdownPanel({ label, left, count, lastHour }: { label: string; left: number; count: number; lastHour: number }) {
+export function CountdownPanel({ label, left, count, lastHour, extra }: { label: string; left: number; count: number; lastHour: number; extra?: React.ReactNode }) {
   const urgent = left < 3600;
   const bump = useBump(count);
   const [tick, setTick] = useState(0);
@@ -26,7 +27,10 @@ export function CountdownPanel({ label, left, count, lastHour }: { label: string
     <div className={`panel ${urgent ? 'heartbeat urgent' : 'neon'}`}>
       <div className="between">
         <span className="small muted">{label}</span>
-        {urgent && <span className="urgent-chip">마감 임박</span>}
+        <span className="row" style={{ gap: 8 }}>
+          {urgent && <span className="urgent-chip">마감 임박</span>}
+          {extra}
+        </span>
       </div>
       <FlipClock seconds={left} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 2 }}>
@@ -171,14 +175,15 @@ export function PickScreen({ round, left, count, lastHour, onSubmit, lastClosed,
   return (
     <main className="app">
       <Header right={`${roundLabel(round)} 판`} />
-      <CountdownPanel label="마감까지" left={left} count={count} lastHour={lastHour} />
+      <CountdownPanel label="마감까지" left={left} count={count} lastHour={lastHour}
+        extra={lastClosed && <button className="linkbtn" style={{ padding: 0 }} onClick={onShowLast}>{roundLabel(lastClosed)} 판 결과 보기</button>} />
       <div>
         <p className="head" style={{ margin: 0, fontSize: 23, lineHeight: 1.25 }}>아무와도 안 겹친 <span style={{ color: 'var(--yellow)' }}>가장 큰 숫자</span>가 이겨요</p>
         <p className="small muted" style={{ margin: '2px 0 0' }}>1~100 중 하나 · 하루 한 판 · 확정하면 못 바꿔요</p>
       </div>
-      <div className="grow" style={{ minHeight: 110, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="grow" style={{ minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         <span className={`entry ${entry ? 'on' : ''}`} aria-live="polite">{entry || '?'}</span>
-        <span className="small" style={{ marginTop: 4, color: err ? '#FF9CC6' : 'var(--muted)' }}>{err ? '1부터 100까지만 고를 수 있어요' : '숫자를 눌러 고르세요'}</span>
+        {err && <span className="small" style={{ position: 'absolute', bottom: 0, color: '#FF9CC6' }}>1부터 100까지만 고를 수 있어요</span>}
       </div>
       <div className="keypad">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => <button key={d} className="key" onClick={() => press(d)}>{d}</button>)}
@@ -187,7 +192,6 @@ export function PickScreen({ round, left, count, lastHour, onSubmit, lastClosed,
         <button className="key tool" onClick={() => press('del')} aria-label="한 글자 지우기">←</button>
       </div>
       <button className="cta" disabled={!valid} onClick={() => setConfirm(true)}>{valid ? `${entry}(으)로 확정` : '숫자를 고르세요'}</button>
-      {lastClosed && <button className="linkbtn" onClick={onShowLast}>{roundLabel(lastClosed)} 판 결과 보기</button>}
       {confirm && (
         <div className="sheet-bg" onClick={() => !busy && setConfirm(false)}>
           <div className="sheet" role="dialog" aria-modal="true" aria-label="숫자 확정" onClick={(e) => e.stopPropagation()}>

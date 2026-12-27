@@ -31,8 +31,8 @@ button:disabled { cursor: default; }
 
 .app {
   max-width: 440px; min-height: 100dvh; margin: 0 auto;
-  padding: calc(18px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
-  display: flex; flex-direction: column; gap: 14px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+  display: flex; flex-direction: column; gap: clamp(8px, 1.4dvh, 14px);
 }
 .row { display: flex; align-items: center; gap: 8px; }
 .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -72,7 +72,7 @@ button:disabled { cursor: default; }
 
 /* 전광판 플립 카운트다운 */
 .flip { display: flex; align-items: center; gap: 4px; perspective: 300px; }
-.flip-tile { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 52px; border-radius: 6px; background: linear-gradient(180deg, #2A0E66 0 50%, #1E0850 50% 100%); color: var(--yellow); font-family: var(--num); font-size: 32px; box-shadow: 0 3px 0 #0E0328; }
+.flip-tile { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: clamp(42px, 6dvh, 52px); border-radius: 6px; background: linear-gradient(180deg, #2A0E66 0 50%, #1E0850 50% 100%); color: var(--yellow); font-family: var(--num); font-size: 32px; box-shadow: 0 3px 0 #0E0328; }
 .flip-tile::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(0, 0, 0, 0.6); }
 .flip-tile > span { display: inline-block; animation: flipIn 0.2s ease-out; transform-origin: center; }
 @keyframes flipIn { from { transform: rotateX(-90deg); } to { transform: rotateX(0); } }
@@ -95,19 +95,19 @@ button:disabled { cursor: default; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 8px var(--pink); flex: none; }
 
 /* 버튼 */
-.cta { height: 56px; border: 0; border-radius: 16px; font-family: var(--head); font-size: 21px; background: var(--yellow); color: #1A0644; box-shadow: 0 5px 0 #A89600; transition: transform 0.08s, box-shadow 0.08s; }
+.cta { height: clamp(48px, 6.8dvh, 56px); border: 0; border-radius: 16px; font-family: var(--head); font-size: 21px; background: var(--yellow); color: #1A0644; box-shadow: 0 5px 0 #A89600; transition: transform 0.08s, box-shadow 0.08s; }
 .cta:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #A89600; }
 .cta:disabled { background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.6); box-shadow: none; }
 .ghost { height: 48px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.4); background: transparent; font-weight: 700; font-size: 15px; }
 .dashed { height: 50px; border-radius: 14px; border: 2px dashed var(--yellow); background: transparent; color: var(--yellow); font-weight: 700; }
 
 /* 키패드 */
-.keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.key { height: 56px; border-radius: 16px; border: 2px solid rgba(255, 255, 255, 0.16); background: var(--key); box-shadow: 0 5px 0 #14042F; font-family: var(--num); font-size: 24px; transition: transform 0.06s, box-shadow 0.06s; }
+.keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1dvh, 8px) 8px; }
+.key { height: clamp(42px, 6.2dvh, 56px); border-radius: 16px; border: 2px solid rgba(255, 255, 255, 0.16); background: var(--key); box-shadow: 0 5px 0 #14042F; font-family: var(--num); font-size: 24px; transition: transform 0.06s, box-shadow 0.06s; }
 .key:active { transform: translateY(3px); box-shadow: 0 2px 0 #14042F; }
 .key.zero { background: var(--pink); box-shadow: 0 5px 0 #9E0F5A; }
 .key.tool { background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.32); box-shadow: none; font-family: var(--body); font-size: 14px; font-weight: 700; }
-.entry { font-family: var(--num); font-size: 92px; line-height: 1; color: rgba(255, 255, 255, 0.25); }
+.entry { font-family: var(--num); font-size: clamp(48px, 7.5dvh, 92px); line-height: 1; color: rgba(255, 255, 255, 0.25); }
 .entry.on { color: var(--yellow); text-shadow: 0 0 22px rgba(255, 230, 0, 0.7); }
 
 /* 확인 시트 */
