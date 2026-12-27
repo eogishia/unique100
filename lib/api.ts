@@ -40,7 +40,7 @@ const URL: string | undefined = DEMO ? undefined : 'https://qqlkstbuposjhevnpaci
 const KEY: string | undefined = DEMO ? undefined : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxbGtzdGJ1cG9zamhldm5wYWNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNzc2NDMsImV4cCI6MjExMzk1MzY0M30.9ldjLrF-gC8mrXFm1yi34oFK5csHkWSTpmNfHbD7G4o';
 
 export function koreanAuthError(msg: string): string {
-  if (/HANDONG_ONLY|Database error saving new user|not allowed/i.test(msg)) return '한동대 계정(@handong.ac.kr, @handong.edu)으로만 들어올 수 있어요. 다른 구글 계정으로 로그인됐다면 한동대 계정을 골라주세요.';
+  if (/HANDONG_ONLY|Database error saving new user|not allowed/i.test(msg)) return '한동대 메일로만 참여할 수 있어요. 계정 목록에서 한동대 메일(@handong.ac.kr)을 골라주세요.';
   if (/access_denied|cancel/i.test(msg)) return '로그인을 취소했어요.';
   if (/rate limit|too many/i.test(msg)) return '메일을 너무 자주 요청했어요. 잠시 뒤에 다시 해주세요.';
   if (/expired|invalid/i.test(msg)) return '코드가 맞지 않거나 만료됐어요. 메일의 최신 코드를 입력하세요.';
