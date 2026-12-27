@@ -226,7 +226,7 @@ export function SealedScreen({ round, left, count, lastHour, mine, lastClosed, o
           <span style={{ fontSize: 13, fontWeight: 700, opacity: 0.85 }}>내 숫자</span>
           <span className="ticket-num">{mine}</span>
         </div>
-        <div className="ticket-foot"><span>확정 완료</span><span>밤 12시 공개</span></div>
+        <div className="ticket-foot"><span>선택 완료</span><span>밤 12시 공개</span></div>
       </div>
       <p className="head" style={{ margin: '6px 0 0', fontSize: 20, textAlign: 'center' }}>나와 같은 숫자를 고른 사람이 없기를</p>
       <div className="grow" />
