@@ -174,7 +174,7 @@ export function PickScreen({ round, left, count, lastHour, onSubmit, lastClosed,
   const submit = async () => { setBusy(true); await onSubmit(n); setBusy(false); setConfirm(false); };
   return (
     <main className="app">
-      <Header right={`${roundLabel(round)} 판`} />
+      <Header right={roundLabel(round)} />
       <CountdownPanel label="마감까지" left={left} count={count} lastHour={lastHour}
         extra={lastClosed && <button className="linkbtn" style={{ padding: 0 }} onClick={onShowLast}>{roundLabel(lastClosed)} 판 결과 보기</button>} />
       <div>
@@ -218,7 +218,7 @@ export function SealedScreen({ round, left, count, lastHour, mine, lastClosed, o
 }) {
   return (
     <main className="app" style={{ gap: 16 }}>
-      <Header right={`${roundLabel(round)} 판`} />
+      <Header right={roundLabel(round)} />
       <CountdownPanel label="공개까지" left={left} count={count} lastHour={lastHour} />
       <div className="ticket">
         <div className="ticket-head"><span>참가 번호표</span><span>{roundLabel(round)}</span></div>
@@ -335,7 +335,7 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
   const winnerName = a.winner && a.winner === mine ? '내가' : `${summary.winnerNickname ?? '누군가'}님이`;
   return (
     <main className="app">
-      <Header right={`${roundLabel(summary.round)} 판 결과`} />
+      <Header right={`${roundLabel(summary.round)} 결과`} />
       <div className="win-panel neon-gold">
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span className="head" style={{ fontSize: 16, color: '#FF8CC4', whiteSpace: 'nowrap' }}>승리 숫자</span>
