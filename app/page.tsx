@@ -68,7 +68,7 @@ export default function Page() {
     setView(withReveal ? 'reveal' : 'result');
   }, [api, say]);
 
-  // 오늘 판 불러오기 (처음 + 밤 10시에 판이 바뀔 때)
+  // 오늘 판 불러오기 (처음 + 밤 12시에 판이 바뀔 때)
   useEffect(() => {
     if (phase !== 'home') return;
     if (loadedRound.current === round) return;
@@ -110,7 +110,7 @@ export default function Page() {
 
   const submit = async (n: number) => {
     const r = await api.submitPick(n);
-    if (r.ok) { setMyPick(n); setStats((s) => ({ ...s, total: s.total + 1 })); say(`${n}(으)로 확정했어요. 밤 10시에 만나요!`); return; }
+    if (r.ok) { setMyPick(n); setStats((s) => ({ ...s, total: s.total + 1 })); say(`${n}(으)로 확정했어요. 밤 12시에 만나요!`); return; }
     if (r.reason === 'already') { setMyPick(await api.getMyPick(round)); say('이미 오늘 숫자를 확정했어요.'); return; }
     say('저장하지 못했어요. 다시 시도하세요.');
   };
@@ -136,7 +136,7 @@ export default function Page() {
           style={{ display: 'block', margin: '0 auto 24px', fontSize: 12 }}
           onClick={() => { demoSeedYesterday(myPick ?? 92); openResult(addDays(round, -1), true); }}
         >
-          데모: 밤 10시 공개 보기
+          데모: 밤 12시 공개 보기
         </button>
       )}
       {toast && <div className="toast" role="status">{toast}</div>}

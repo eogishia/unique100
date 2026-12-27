@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: '유니크 100',
-  description: '1~100 중 아무와도 안 겹친 가장 큰 숫자가 이긴다. 매일 밤 10시 공개.',
+  description: '1~100 중 아무와도 안 겹친 가장 큰 숫자가 이긴다. 매일 밤 12시 공개.',
 };
 
 export const viewport: Viewport = {

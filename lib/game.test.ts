@@ -4,15 +4,16 @@ import { analyze, currentRound, deadline, addDays, fmtHMS, HANDONG_EMAIL } from 
 
 const at = (iso: string) => Date.parse(iso);
 
-test('판 날짜: 한국 시각 밤 10시 전후로 바뀐다', () => {
-  assert.equal(currentRound(at('2026-12-28T12:59:59Z')), '2026-12-28'); // 21:59:59 KST
-  assert.equal(currentRound(at('2026-12-28T13:00:00Z')), '2026-12-29'); // 22:00 KST
+test('판 날짜: 한국 시각 밤 12시 전후로 바뀐다', () => {
+  assert.equal(currentRound(at('2026-12-28T14:59:59Z')), '2026-12-28'); // 23:59:59 KST
+  assert.equal(currentRound(at('2026-12-28T15:00:00Z')), '2026-12-29'); // 00:00 KST
+  assert.equal(currentRound(at('2026-12-28T13:30:00Z')), '2026-12-28'); // 22:30 KST (예전엔 다음 날 판)
   assert.equal(currentRound(at('2026-12-27T16:00:00Z')), '2026-12-28'); // 01:00 KST
-  assert.equal(currentRound(at('2026-12-31T13:30:00Z')), '2027-01-01'); // 연말 넘김
+  assert.equal(currentRound(at('2026-12-31T15:30:00Z')), '2027-01-01'); // 연말 넘김
 });
 
-test('마감 시각은 그 날짜 22:00 KST', () => {
-  assert.equal(new Date(deadline('2026-12-28')).toISOString(), '2026-12-28T13:00:00.000Z');
+test('마감 시각은 다음 날 0시 KST', () => {
+  assert.equal(new Date(deadline('2026-12-28')).toISOString(), '2026-12-28T15:00:00.000Z');
   assert.equal(addDays('2026-12-31', 1), '2027-01-01');
   assert.equal(fmtHMS(3725), '01:02:05');
 });

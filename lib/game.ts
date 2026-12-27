@@ -8,9 +8,9 @@ const pad = (v: number) => String(v).padStart(2, '0');
 const keyOf = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 const parse = (key: string) => key.split('-').map(Number) as [number, number, number];
 
-/** 지금 열려 있는 판의 날짜. 한국 시각 밤 10시가 지나면 다음 날 판. (schema.sql current_round와 같음) */
+/** 지금 열려 있는 판의 날짜 = 한국 날짜. 밤 12시가 지나면 다음 날 판. (schema.sql current_round와 같음) */
 export function currentRound(ms: number): string {
-  return keyOf(new Date(ms + 9 * HOUR + 2 * HOUR));
+  return keyOf(new Date(ms + 9 * HOUR));
 }
 
 export function addDays(key: string, n: number): string {
@@ -18,10 +18,10 @@ export function addDays(key: string, n: number): string {
   return keyOf(new Date(Date.UTC(y, m - 1, d + n)));
 }
 
-/** 그 판의 마감 시각(한국 시각 22:00 = UTC 13:00) */
+/** 그 판의 마감 시각(다음 날 한국 시각 0시 = 그 날짜 UTC 15:00) */
 export function deadline(key: string): number {
   const [y, m, d] = parse(key);
-  return Date.UTC(y, m - 1, d, 13);
+  return Date.UTC(y, m - 1, d, 15);
 }
 
 export function roundLabel(key: string): string {

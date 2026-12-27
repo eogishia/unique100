@@ -20,7 +20,7 @@ export function CountdownPanel({ label, left, count, lastHour, extra }: { label:
   const bump = useBump(count);
   const [tick, setTick] = useState(0);
   useEffect(() => { const t = setInterval(() => setTick((v) => v + 1), 3500); return () => clearInterval(t); }, []);
-  const feeds = [`지난 1시간 동안 ${lastHour}명이 들어왔어요`, '아직 안 낸 사람도 밤 10시 전까지 낼 수 있어요'];
+  const feeds = [`지난 1시간 동안 ${lastHour}명이 들어왔어요`, '아직 안 낸 사람도 밤 12시 전까지 낼 수 있어요'];
   const feed = bump ? '방금 누군가 숫자를 선택했어요' : feeds[tick % feeds.length];
   const leftPct = Math.max(1, Math.round(left / 864));
   return (
@@ -88,7 +88,7 @@ export function LoginScreen({ demo, initialError, onGoogle, onSend, onVerify }: 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <span className="logo" style={{ fontSize: 40 }}>UNIQUE 100</span>
         <p className="head" style={{ margin: 0, fontSize: 26, lineHeight: 1.3 }}>아무와도 안 겹친<br /><span style={{ color: 'var(--yellow)' }}>가장 큰 숫자</span>가 이겨요</p>
-        <p className="muted" style={{ margin: 0, fontSize: 15 }}>1~100 중 하나 · 하루 한 판 · 매일 밤 10시 공개</p>
+        <p className="muted" style={{ margin: 0, fontSize: 15 }}>1~100 중 하나 · 하루 한 판 · 매일 밤 12시 공개</p>
       </div>
       {mode === 'google' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -226,7 +226,7 @@ export function SealedScreen({ round, left, count, lastHour, mine, lastClosed, o
           <span style={{ fontSize: 13, fontWeight: 700, opacity: 0.85 }}>내 숫자</span>
           <span className="ticket-num">{mine}</span>
         </div>
-        <div className="ticket-foot"><span>확정 완료</span><span>밤 10시 공개</span></div>
+        <div className="ticket-foot"><span>확정 완료</span><span>밤 12시 공개</span></div>
       </div>
       <p className="head" style={{ margin: '6px 0 0', fontSize: 20, textAlign: 'center' }}>나와 같은 숫자를 고른 사람이 없기를</p>
       <div className="grow" />
@@ -235,7 +235,7 @@ export function SealedScreen({ round, left, count, lastHour, mine, lastClosed, o
   );
 }
 
-/* ─────────── 밤 10시 공개 ─────────── */
+/* ─────────── 밤 12시 공개 ─────────── */
 export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine: number | null; onDone: () => void }) {
   const reduced = usePrefersReducedMotion();
   const { counts, total } = summary;

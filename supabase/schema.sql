@@ -3,14 +3,14 @@
 
 -- ─────────────────────────────────────────────
 -- 1. 라운드 규칙
---    매일 밤 10시(KST) 마감. 밤 10시가 지나면 다음 날 판이 열린다.
+--    매일 밤 12시(KST) 마감. 밤 12시가 지나면 다음 날 판이 열린다.
 --    한국 시각에 2시간을 더한 날짜 = 지금 열려 있는 판의 날짜.
 -- ─────────────────────────────────────────────
 create or replace function public.current_round()
 returns date
 language sql stable
 as $$
-  select ((now() at time zone 'Asia/Seoul') + interval '2 hours')::date;
+  select (now() at time zone 'Asia/Seoul')::date;
 $$;
 
 -- ─────────────────────────────────────────────
