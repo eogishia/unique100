@@ -95,6 +95,7 @@ export function LoginScreen({ demo, initialError, onGoogle, onSend, onVerify }: 
           {demo && <p className="small muted" style={{ margin: 0 }}>데모 모드예요. 버튼을 누르면 바로 들어가요.</p>}
         </div>
       )}
+      <a href="/privacy" className="linkbtn" style={{ alignSelf: 'flex-start' }}>개인정보처리방침</a>
       {mode === 'email' && (
         <form onSubmit={send} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <label htmlFor="email" className="small muted">한동대 메일로 인증 코드 받기</label>
