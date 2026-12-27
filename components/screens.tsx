@@ -88,7 +88,11 @@ export function LoginScreen({ demo, initialError, onGoogle, onSend, onVerify }: 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <span className="logo" style={{ fontSize: 40 }}>UNIQUE 100</span>
         <p className="head" style={{ margin: 0, fontSize: 26, lineHeight: 1.3 }}>아무와도 안 겹친<br /><span style={{ color: 'var(--yellow)' }}>가장 큰 숫자</span>를 골라라</p>
-        <p className="muted" style={{ margin: 0, fontSize: 15 }}>1~100 중 하나 · 하루 한 판 · 매일 밤 12시 결과 발표</p>
+        <div className="facts">
+          <div className="fact"><span className="fact-v">1~100</span><span className="fact-k">숫자 하나</span></div>
+          <div className="fact"><span className="fact-v">하루 1번</span><span className="fact-k">참여</span></div>
+          <div className="fact"><span className="fact-v">밤 12시</span><span className="fact-k">결과 발표</span></div>
+        </div>
       </div>
       {mode === 'google' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -179,7 +183,7 @@ export function PickScreen({ round, left, count, lastHour, onSubmit, lastClosed,
         extra={lastClosed && <button className="linkbtn" style={{ padding: 0 }} onClick={onShowLast}>{roundLabel(lastClosed)} 결과 보기</button>} />
       <div>
         <p className="head" style={{ margin: 0, fontSize: 23, lineHeight: 1.25 }}>아무와도 안 겹친 <span style={{ color: 'var(--yellow)' }}>가장 큰 숫자</span>가 이겨요</p>
-        <p className="small muted" style={{ margin: '2px 0 0' }}>1~100 중 하나 · 하루 한 판 · 확정하면 못 바꿔요</p>
+        <p className="small muted" style={{ margin: '2px 0 0' }}>확정하면 오늘은 바꿀 수 없어요</p>
       </div>
       <div className="grow" style={{ minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         <span className={`entry ${entry ? 'on' : ''}`} aria-live="polite">{entry || '?'}</span>
