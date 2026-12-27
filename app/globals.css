@@ -50,6 +50,17 @@ button:disabled { cursor: default; }
 /* 패널 제목: 게임쇼 글꼴, 노랑 */
 .panel-label { font-family: var(--head); font-weight: 400; font-size: 17px; color: var(--yellow); letter-spacing: 0.3px; }
 
+/* 상자 없는 전광판 (번호표 화면 위쪽): 카드가 두 개 붙어 보이지 않게 */
+.strip { display: flex; flex-direction: column; gap: 8px; padding: 2px 4px 0; }
+.strip-top { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.strip .flip { justify-content: center; }
+.strip .flip-tile { width: 40px; height: clamp(46px, 6.6dvh, 58px); font-size: 36px; box-shadow: 0 3px 0 #0E0328, 0 0 16px rgba(255, 79, 166, 0.45); }
+.strip .flip-colon { font-size: 30px; text-shadow: 0 0 10px rgba(255, 230, 0, 0.6); }
+.strip .row { justify-content: center; }
+.strip .feed { justify-content: center; border-top: 0; padding-top: 0; }
+.strip-beat .flip { animation: stripBeat 0.5s infinite ease-out; }
+@keyframes stripBeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.05); } 30% { transform: scale(1); } 45% { transform: scale(1.03); } }
+
 /* 패널 + 네온 (평소) */
 .panel { position: relative; background: var(--panel); border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; }
 .neon { border: 2px solid var(--pink-neon); box-shadow: 0 0 6px var(--pink-neon), 0 0 18px rgba(255, 79, 166, 0.6), inset 0 0 10px rgba(255, 79, 166, 0.3); animation: neon 5.5s infinite; }

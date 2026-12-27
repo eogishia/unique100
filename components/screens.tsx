@@ -15,7 +15,7 @@ export function Header({ right }: { right: string }) {
   );
 }
 
-export function CountdownPanel({ label, left, count, lastHour, extra }: { label: string; left: number; count: number; lastHour: number; extra?: React.ReactNode }) {
+export function CountdownPanel({ label, left, count, lastHour, extra, bare }: { label: string; left: number; count: number; lastHour: number; extra?: React.ReactNode; bare?: boolean }) {
   const urgent = left < 3600;
   const bump = useBump(count);
   const [tick, setTick] = useState(0);
@@ -24,8 +24,8 @@ export function CountdownPanel({ label, left, count, lastHour, extra }: { label:
   const feed = bump ? '방금 누군가 숫자를 선택했어요' : feeds[tick % feeds.length];
   const leftPct = Math.max(1, Math.round(left / 864));
   return (
-    <div className={`panel ${urgent ? 'heartbeat urgent' : 'neon'}`}>
-      <div className="between">
+    <div className={bare ? `strip ${urgent ? 'urgent strip-beat' : ''}` : `panel ${urgent ? 'heartbeat urgent' : 'neon'}`}>
+      <div className={bare ? 'strip-top' : 'between'}>
         <span className="panel-label">{label}</span>
         <span className="row" style={{ gap: 8 }}>
           {urgent && <span className="urgent-chip">마감 임박</span>}
@@ -219,7 +219,7 @@ export function SealedScreen({ round, left, count, lastHour, mine, nickname, las
   return (
     <main className="app" style={{ gap: 16 }}>
       <Header right={roundLabel(round)} />
-      <CountdownPanel label="결과 발표까지" left={left} count={count} lastHour={lastHour} />
+      <CountdownPanel bare label="결과 발표까지" left={left} count={count} lastHour={lastHour} />
       <div className="ticket">
         <div className="ticket-head"><span className="ticket-title">참가 번호표</span><span>{roundLabel(round)}</span></div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '2px 0 14px' }}>
