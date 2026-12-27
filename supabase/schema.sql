@@ -149,6 +149,15 @@ as $$
   select max(round) from picks where round < public.current_round();
 $$;
 
+-- ─────────────────────────────────────────────
+-- 7. 권한 정리: 결과·인원 함수는 로그인한 사람만, 가입 검사 함수는 아무도 직접 못 부름
+-- ─────────────────────────────────────────────
+alter function public.current_round() set search_path = public;
+alter function public.picks_fix_fields() set search_path = public;
+revoke execute on function public.only_handong() from public, anon, authenticated;
+revoke execute on function public.round_stats(date) from public, anon;
+revoke execute on function public.round_summary(date) from public, anon;
+revoke execute on function public.last_closed_round() from public, anon;
 grant execute on function public.current_round() to anon, authenticated;
 grant execute on function public.round_stats(date) to authenticated;
 grant execute on function public.round_summary(date) to authenticated;
