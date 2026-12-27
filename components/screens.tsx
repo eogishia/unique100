@@ -1,0 +1,389 @@
+'use client';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { analyze, roundLabel, HANDONG_EMAIL, MAX_N } from '@/lib/game';
+import type { Summary } from '@/lib/api';
+import { FlipClock, Odometer, useBump, usePrefersReducedMotion } from './bits';
+
+/* ─────────── 공통 ─────────── */
+export function Header({ right }: { right: string }) {
+  return (
+    <div className="between">
+      <span className="logo">UNIQUE 100</span>
+      <span className="chip">{right}</span>
+    </div>
+  );
+}
+
+export function CountdownPanel({ label, left, count, lastHour }: { label: string; left: number; count: number; lastHour: number }) {
+  const urgent = left < 3600;
+  const bump = useBump(count);
+  const [tick, setTick] = useState(0);
+  useEffect(() => { const t = setInterval(() => setTick((v) => v + 1), 3500); return () => clearInterval(t); }, []);
+  const feeds = [`지난 1시간 동안 ${lastHour}명이 들어왔어요`, '아직 안 낸 사람도 밤 10시 전까지 낼 수 있어요'];
+  const feed = bump ? '방금 누군가 숫자를 선택했어요' : feeds[tick % feeds.length];
+  const leftPct = Math.max(1, Math.round(left / 864));
+  return (
+    <div className={`panel ${urgent ? 'heartbeat urgent' : 'neon'}`}>
+      <div className="between">
+        <span className="small muted">{label}</span>
+        {urgent && <span className="urgent-chip">마감 임박</span>}
+      </div>
+      <FlipClock seconds={left} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 2 }}>
+        <div className="between small muted" style={{ fontSize: 12 }}><span>오늘 판 남은 시간</span><span>{leftPct}%</span></div>
+        <div className="gauge"><div style={{ width: `${leftPct}%` }} /></div>
+      </div>
+      <div className="row" style={{ fontSize: 14, fontWeight: 700 }}>
+        <span className="dot" />
+        <span className="row" style={{ gap: 0 }}>
+          오늘&nbsp;<Odometer value={count} style={{ fontSize: 18, color: 'var(--yellow)', marginRight: 2 }} />명이 숫자를 선택했어요
+          <span className={`plus ${bump ? 'on' : ''}`} style={{ marginLeft: 6 }}>+1</span>
+        </span>
+      </div>
+      <div className="feed"><span className="live">LIVE</span>{feed}</div>
+    </div>
+  );
+}
+
+/* ─────────── 로그인 ─────────── */
+export function LoginScreen({ demo, initialError, onGoogle, onSend, onVerify }: {
+  demo: boolean;
+  initialError: string | null;
+  onGoogle: () => Promise<string | null>;
+  onSend: (email: string) => Promise<string | null>;
+  onVerify: (email: string, code: string) => Promise<string | null>;
+}) {
+  const [mode, setMode] = useState<'google' | 'email' | 'code'>('google');
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [err, setErr] = useState<string | null>(initialError);
+  const [busy, setBusy] = useState(false);
+  const google = async () => {
+    setBusy(true); setErr(null);
+    const r = await onGoogle();
+    if (r) { setErr(r); setBusy(false); }
+  };
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const v = email.trim();
+    if (!HANDONG_EMAIL.test(v)) { setErr('한동대 메일(@handong.ac.kr, @handong.edu)을 입력하세요.'); return; }
+    setBusy(true); setErr(null);
+    const r = await onSend(v);
+    setBusy(false);
+    if (r) setErr(r); else setMode('code');
+  };
+  const verify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setErr(null);
+    const r = await onVerify(email.trim(), code.trim());
+    setBusy(false);
+    if (r) setErr(r);
+  };
+  return (
+    <main className="app" style={{ justifyContent: 'center', gap: 22 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <span className="logo" style={{ fontSize: 40 }}>UNIQUE 100</span>
+        <p className="head" style={{ margin: 0, fontSize: 26, lineHeight: 1.3 }}>아무와도 안 겹친<br /><span style={{ color: 'var(--yellow)' }}>가장 큰 숫자</span>가 이겨요</p>
+        <p className="muted" style={{ margin: 0, fontSize: 15 }}>1~100 중 하나 · 하루 한 판 · 매일 밤 10시 공개</p>
+      </div>
+      {mode === 'google' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <button className="cta" disabled={busy} onClick={google}>{busy ? '구글로 이동하는 중…' : '한동대 구글 계정으로 시작'}</button>
+          <p className="small muted" style={{ margin: 0 }}>@handong.ac.kr, @handong.edu 계정만 들어올 수 있어요. 한 사람당 한 계정으로 공정하게 겨뤄요.</p>
+          {err && <p className="error" style={{ margin: 0 }}>{err}</p>}
+          <button className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => { setMode('email'); setErr(null); }}>구글 로그인이 안 되나요? 메일 코드로 들어가기</button>
+          {demo && <p className="small muted" style={{ margin: 0 }}>데모 모드예요. 버튼을 누르면 바로 들어가요.</p>}
+        </div>
+      )}
+      {mode === 'email' && (
+        <form onSubmit={send} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <label htmlFor="email" className="small muted">한동대 메일로 인증 코드 받기</label>
+          <input id="email" className="field" type="email" inputMode="email" autoComplete="email" placeholder="학번@handong.ac.kr" value={email} onChange={(e) => setEmail(e.target.value)} />
+          {err && <p className="error" style={{ margin: 0 }}>{err}</p>}
+          <button className="cta" disabled={busy || !email}>{busy ? '보내는 중…' : '인증 코드 받기'}</button>
+          <button type="button" className="linkbtn" onClick={() => { setMode('google'); setErr(null); }}>구글 로그인으로 돌아가기</button>
+        </form>
+      )}
+      {mode === 'code' && (
+        <form onSubmit={verify} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <label htmlFor="code" className="small muted">{email}로 보낸 6자리 코드를 입력하세요</label>
+          <input id="code" className="field num" style={{ fontSize: 24, letterSpacing: '0.3em', textAlign: 'center' }} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+          {err && <p className="error" style={{ margin: 0 }}>{err}</p>}
+          <button className="cta" disabled={busy || code.length !== 6}>{busy ? '확인 중…' : '시작하기'}</button>
+          <button type="button" className="linkbtn" onClick={() => { setMode('email'); setCode(''); setErr(null); }}>메일 주소 다시 입력하기</button>
+        </form>
+      )}
+    </main>
+  );
+}
+
+/* ─────────── 닉네임 ─────────── */
+export function NicknameScreen({ onSave }: { onSave: (n: string) => Promise<string | null> }) {
+  const [v, setV] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const n = v.trim();
+    if (n.length < 2 || n.length > 12) { setErr('닉네임은 2~12자로 정해주세요.'); return; }
+    setBusy(true); setErr(null);
+    const r = await onSave(n);
+    setBusy(false);
+    if (r) setErr(r);
+  };
+  return (
+    <main className="app" style={{ justifyContent: 'center', gap: 18 }}>
+      <span className="logo">UNIQUE 100</span>
+      <p className="head" style={{ margin: 0, fontSize: 26 }}>닉네임을 정해주세요</p>
+      <p className="muted" style={{ margin: 0 }}>우승하면 결과 화면에 이 이름이 나와요.</p>
+      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <label htmlFor="nick" className="small muted">닉네임 (2~12자)</label>
+        <input id="nick" className="field" maxLength={12} value={v} onChange={(e) => setV(e.target.value)} placeholder="예: 꼭대기사냥꾼" />
+        {err && <p className="error" style={{ margin: 0 }}>{err}</p>}
+        <button className="cta" disabled={busy || !v.trim()}>{busy ? '저장하는 중…' : '시작하기'}</button>
+      </form>
+    </main>
+  );
+}
+
+/* ─────────── 고르기 ─────────── */
+export function PickScreen({ round, left, count, lastHour, onSubmit, lastClosed, onShowLast }: {
+  round: string; left: number; count: number; lastHour: number;
+  onSubmit: (n: number) => Promise<void>;
+  lastClosed: string | null; onShowLast: () => void;
+}) {
+  const [entry, setEntry] = useState('');
+  const [err, setErr] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const n = Number(entry);
+  const valid = entry !== '' && n >= 1 && n <= MAX_N;
+  const press = (k: string) => {
+    if (k === 'C') { setEntry(''); setErr(false); return; }
+    if (k === 'del') { setEntry(entry.slice(0, -1)); setErr(false); return; }
+    const next = entry === '0' ? k : entry + k;
+    if (next === '0') return;
+    if (Number(next) > MAX_N || next.length > 3) { setErr(true); return; }
+    setEntry(next); setErr(false);
+  };
+  const submit = async () => { setBusy(true); await onSubmit(n); setBusy(false); setConfirm(false); };
+  return (
+    <main className="app">
+      <Header right={`${roundLabel(round)} 판`} />
+      <CountdownPanel label="마감까지" left={left} count={count} lastHour={lastHour} />
+      <div>
+        <p className="head" style={{ margin: 0, fontSize: 23, lineHeight: 1.25 }}>아무와도 안 겹친 <span style={{ color: 'var(--yellow)' }}>가장 큰 숫자</span>가 이겨요</p>
+        <p className="small muted" style={{ margin: '2px 0 0' }}>1~100 중 하나 · 하루 한 판 · 확정하면 못 바꿔요</p>
+      </div>
+      <div className="grow" style={{ minHeight: 110, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <span className={`entry ${entry ? 'on' : ''}`} aria-live="polite">{entry || '?'}</span>
+        <span className="small" style={{ marginTop: 4, color: err ? '#FF9CC6' : 'var(--muted)' }}>{err ? '1부터 100까지만 고를 수 있어요' : '숫자를 눌러 고르세요'}</span>
+      </div>
+      <div className="keypad">
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => <button key={d} className="key" onClick={() => press(d)}>{d}</button>)}
+        <button className="key tool" onClick={() => press('C')} aria-label="전부 지우기">지우기</button>
+        <button className="key zero" onClick={() => press('0')}>0</button>
+        <button className="key tool" onClick={() => press('del')} aria-label="한 글자 지우기">←</button>
+      </div>
+      <button className="cta" disabled={!valid} onClick={() => setConfirm(true)}>{valid ? `${entry}(으)로 확정` : '숫자를 고르세요'}</button>
+      {lastClosed && <button className="linkbtn" onClick={onShowLast}>{roundLabel(lastClosed)} 판 결과 보기</button>}
+      {confirm && (
+        <div className="sheet-bg" onClick={() => !busy && setConfirm(false)}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="숫자 확정" onClick={(e) => e.stopPropagation()}>
+            <div className="row" style={{ alignItems: 'baseline', gap: 10 }}>
+              <span className="num" style={{ fontSize: 60, lineHeight: 1, color: 'var(--yellow)', textShadow: '0 0 22px rgba(255,230,0,0.7)' }}>{entry}</span>
+              <span className="head" style={{ fontSize: 24 }}>(으)로 확정할까요?</span>
+            </div>
+            <p className="muted" style={{ margin: 0 }}>확정하면 오늘 판에서는 바꿀 수 없어요.</p>
+            <div className="row">
+              <button className="ghost" style={{ flex: 1, height: 54 }} disabled={busy} onClick={() => setConfirm(false)}>다시 고르기</button>
+              <button className="cta" style={{ flex: 2, height: 54 }} disabled={busy} onClick={submit}>{busy ? '확정하는 중…' : '확정'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
+
+/* ─────────── 확정 후 ─────────── */
+export function SealedScreen({ round, left, count, lastHour, mine, lastClosed, onShowLast }: {
+  round: string; left: number; count: number; lastHour: number; mine: number;
+  lastClosed: string | null; onShowLast: () => void;
+}) {
+  return (
+    <main className="app" style={{ gap: 16 }}>
+      <Header right={`${roundLabel(round)} 판`} />
+      <CountdownPanel label="공개까지" left={left} count={count} lastHour={lastHour} />
+      <div className="ticket">
+        <div className="ticket-head"><span>참가 번호표</span><span>{roundLabel(round)}</span></div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '2px 0 14px' }}>
+          <span style={{ fontSize: 13, fontWeight: 700, opacity: 0.85 }}>내 숫자</span>
+          <span className="ticket-num">{mine}</span>
+        </div>
+        <div className="ticket-foot"><span>확정 완료</span><span>밤 10시 공개</span></div>
+      </div>
+      <p className="head" style={{ margin: '6px 0 0', fontSize: 20, textAlign: 'center' }}>나와 같은 숫자를 고른 사람이 없기를</p>
+      <div className="grow" />
+      {lastClosed && <button className="linkbtn" style={{ alignSelf: 'center' }} onClick={onShowLast}>{roundLabel(lastClosed)} 판 결과 보기</button>}
+    </main>
+  );
+}
+
+/* ─────────── 밤 10시 공개 ─────────── */
+export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine: number | null; onDone: () => void }) {
+  const reduced = usePrefersReducedMotion();
+  const { counts, total } = summary;
+  const winner = summary.winnerN;
+  const end = winner ? MAX_N - winner : MAX_N - 1; // 마지막으로 확인할 칸까지의 단계
+  const [step, setStep] = useState(-1);
+  const [rolling, setRolling] = useState(false);
+  const [rollNum, setRollNum] = useState(0);
+  const [done, setDone] = useState(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => {
+    if (reduced) { setStep(end); setDone(true); return; }
+    const later = (f: () => void, ms: number) => timers.current.push(setTimeout(f, ms));
+    let s = -1;
+    const tickT = setInterval(() => {
+      s += 1;
+      if (s >= end) {
+        clearInterval(tickT);
+        if (winner) {
+          setStep(end - 1); setRolling(true);
+          const spin = setInterval(() => setRollNum(1 + Math.floor(Math.random() * MAX_N)), 45);
+          later(() => { clearInterval(spin); setRolling(false); setStep(end); later(() => setDone(true), 700); }, 1200);
+        } else { setStep(end); later(() => setDone(true), 700); }
+      } else setStep(s);
+    }, 140);
+    return () => { clearInterval(tickT); timers.current.forEach(clearTimeout); timers.current = []; };
+  }, [reduced, end, winner]);
+
+  const cur = MAX_N - Math.max(0, step);
+  const curC = step >= 0 ? counts[cur - 1] : -1;
+  let out = 0;
+  for (let k = MAX_N; k > MAX_N - step - 1 && k >= 1; k--) if (counts[k - 1] >= 2) out += counts[k - 1];
+  const isWin = !rolling && step >= 0 && curC === 1;
+  const isBust = !rolling && curC >= 2;
+  const heroClass = rolling ? 'rolling' : isWin ? 'win' : curC === 0 ? 'faint' : isBust ? 'dim' : '';
+  const pill = step < 0 ? ['', '곧 시작해요'] : rolling ? ['', '마지막 숫자 확인 중…'] : isWin ? ['win', cur === mine ? '내 숫자가 이겼어요!' : '혼자 고른 가장 큰 숫자'] : curC === 0 ? ['', '아무도 안 골랐어요'] : ['bust', `${curC}명 겹침 · 탈락${cur === mine ? ' (내 숫자)' : ''}`];
+  const checked = step < 0 ? 0 : step + 1;
+
+  return (
+    <main className="app" style={{ gap: 12 }}>
+      <div className="between">
+        <span className="head" style={{ fontSize: 19 }}>{roundLabel(summary.round)} 판 공개</span>
+        <span className="small muted">{total}명 참여</span>
+      </div>
+      <div className={`slot neon-gold ${isBust ? 'lights-off' : ''}`}>
+        <div style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 4 }}>
+          <div className="between" style={{ fontSize: 13, fontWeight: 700 }}>
+            <span>확인 {checked} / 100</span>
+            <span className="row" style={{ gap: 0 }}>탈락&nbsp;<Odometer value={out} style={{ fontSize: 15 }} />명</span>
+          </div>
+          <div className="gauge" style={{ height: 10 }}><div style={{ width: `${checked}%`, transition: 'width 0.12s linear' }} /></div>
+        </div>
+        <span className="small muted" style={{ fontWeight: 700 }}>{rolling ? '두구두구…' : isWin ? '승리 숫자' : '100부터 하나씩 확인 중'}</span>
+        <span key={isBust ? `b${step}` : 'h'} className={`hero ${heroClass} ${isBust ? 'shake' : ''}`}>{rolling ? rollNum : step < 0 ? 100 : cur}</span>
+        <span className={`pill ${pill[0]}`}>{pill[1]}</span>
+      </div>
+      <div className="board" aria-label="숫자판">
+        {Array.from({ length: MAX_N }, (_, i) => MAX_N - i).map((k) => {
+          const isChecked = step >= 0 && MAX_N - k <= step && !(rolling && k === cur);
+          const c = counts[k - 1];
+          const cls = !isChecked ? '' : c === 0 ? 'empty' : c === 1 ? 'win' : 'bust';
+          const now = !done && step >= 0 && k === cur && c !== 1;
+          return <div key={k} className={`tile ${cls} ${k === mine ? 'mine' : ''} ${now ? 'now' : ''}`}>{k}</div>;
+        })}
+      </div>
+      <div className="legend">
+        <span><i style={{ background: 'var(--off)', opacity: 0.6 }} />겹침 (탈락)</span>
+        <span><i style={{ border: '1px solid rgba(255,255,255,0.4)' }} />아무도 안 고름</span>
+        <span><i style={{ background: 'var(--yellow)' }} />승리 숫자</span>
+        <span><i style={{ border: '2px solid #fff' }} />내 숫자</span>
+        <span><i style={{ border: '2px solid var(--pink)' }} />확인 중</span>
+      </div>
+      <div className="grow" />
+      {done && <button className="cta" onClick={onDone}>{mine ? '내 결과 보기' : '결과 보기'}</button>}
+    </main>
+  );
+}
+
+/* ─────────── 결과 ─────────── */
+export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Summary; mine: number | null; onReplay: () => void; onBack: () => void }) {
+  const reduced = usePrefersReducedMotion();
+  const a = useMemo(() => analyze(summary.counts, mine), [summary, mine]);
+  const [roll, setRoll] = useState<number | null>(reduced ? null : 0);
+  const [showDist, setShowDist] = useState(false);
+  useEffect(() => {
+    if (reduced) { setRoll(null); return; }
+    const spin = setInterval(() => setRoll(1 + Math.floor(Math.random() * MAX_N)), 45);
+    const t = setTimeout(() => { clearInterval(spin); setRoll(null); }, 900);
+    return () => { clearInterval(spin); clearTimeout(t); };
+  }, [reduced]);
+  const stampColor = a.myResult === 'win' ? 'var(--yellow)' : a.myResult === 'alive' ? '#2FE08A' : 'var(--red)';
+  const stamp = a.myResult === 'win' ? '우승' : a.myResult === 'alive' ? '생존' : '탈락';
+  const mineLine = a.myResult === 'win' ? '혼자 고른 가장 큰 숫자! 우승했어요' : a.myResult === 'alive' ? '혼자 골랐지만 더 큰 유일한 숫자가 있었어요' : `${a.myCount - 1}명과 겹쳐서 탈락했어요`;
+  const lit = a.myPct ? Math.round((100 - a.myPct) / 5) : 0;
+  const maxC = Math.max(1, ...summary.counts);
+  const winnerName = a.winner && a.winner === mine ? '내가' : `${summary.winnerNickname ?? '누군가'}님이`;
+  return (
+    <main className="app">
+      <Header right={`${roundLabel(summary.round)} 판 결과`} />
+      <div className="win-panel neon-gold">
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <span className="head" style={{ fontSize: 16, color: '#FF8CC4', whiteSpace: 'nowrap' }}>승리 숫자</span>
+          <span className="win-num" style={roll !== null ? { filter: 'blur(1px)', opacity: 0.85 } : undefined}>{roll !== null ? roll : a.winner ?? '없음'}</span>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+          <span className="head" style={{ fontSize: 21, lineHeight: 1.25 }}>{a.winner ? `${winnerName} 이겼어요` : '이번 판은 승자가 없어요'}</span>
+          <span className="small muted">{a.winner ? `${a.total}명 중 혼자 고른 가장 큰 숫자` : '혼자 고른 숫자가 하나도 없었어요'}</span>
+        </div>
+      </div>
+      {mine ? (
+        <div className="card">
+          <span className="num" style={{ fontSize: 48, lineHeight: 1, color: stampColor }}>{mine}</span>
+          <div className="grow" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span className="small muted">내 숫자</span>
+            <span style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.4 }}>{mineLine}</span>
+          </div>
+          <span className="stamp" style={{ color: stampColor }}>{stamp}</span>
+        </div>
+      ) : (
+        <div className="card"><span className="muted">이 판에는 참여하지 않았어요.</span></div>
+      )}
+      <div className="sub">
+        <div className="between" style={{ alignItems: 'flex-end' }}>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span className="small muted">오늘의 욕심 지수</span>
+            <span className="num" style={{ fontSize: 40, lineHeight: 1.1, color: 'var(--yellow)' }}>{a.greed !== null ? a.greed.toFixed(1) : '-'}</span>
+          </div>
+          <span className="muted" style={{ fontSize: 14, textAlign: 'right', lineHeight: 1.45 }}>절반이<br /><strong style={{ color: '#fff' }}>{a.median} 이상</strong>을 선택했어요</span>
+        </div>
+        {mine && a.myPct !== null && (
+          <>
+            <div className="meter">{Array.from({ length: 20 }, (_, i) => <span key={i} style={i < lit ? { background: i < 8 ? '#2FE08A' : i < 14 ? 'var(--yellow)' : 'var(--red)' } : undefined} />)}</div>
+            <div className="between small muted" style={{ fontSize: 12 }}><span>안정형</span><span>도전형</span></div>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>나는 위에서 {a.myPct}% · <span style={{ color: 'var(--yellow)' }}>{a.myType}</span></p>
+          </>
+        )}
+      </div>
+      <button className="ghost" aria-expanded={showDist} onClick={() => setShowDist(!showDist)}>{showDist ? '숫자별 분포 접기' : '숫자별 분포 보기'}</button>
+      {showDist && (
+        <div className="sub" style={{ padding: '12px 12px 8px', gap: 6 }}>
+          <div className="bars" role="img" aria-label="숫자별로 고른 사람 수">
+            {summary.counts.map((c, i) => {
+              const k = i + 1;
+              const col = k === a.winner ? 'var(--yellow)' : c === 0 ? 'rgba(255,255,255,0.12)' : c === 1 ? '#fff' : 'var(--off)';
+              return <span key={k} title={`${k}: ${c}명`} style={{ display: 'block', height: `${c ? Math.max(6, (c / maxC) * 100) : 3}%`, background: col, outline: k === mine ? '2px solid var(--yellow)' : undefined, outlineOffset: 1 }} />;
+            })}
+          </div>
+          <div className="between small muted" style={{ fontSize: 11 }}><span>1</span><span>50</span><span>100</span></div>
+        </div>
+      )}
+      <button className="cta" onClick={onBack}>오늘 판으로</button>
+      <button className="linkbtn" style={{ alignSelf: 'center' }} onClick={onReplay}>공개 다시 보기</button>
+    </main>
+  );
+}

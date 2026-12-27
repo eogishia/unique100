@@ -1,0 +1,137 @@
+'use client';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getApi, seen, demoSeedYesterday, koreanAuthError, type Summary } from '@/lib/api';
+import { currentRound, deadline, addDays, roundLabel, HANDONG_EMAIL } from '@/lib/game';
+import { useNow } from '@/components/bits';
+import { LoginScreen, NicknameScreen, PickScreen, SealedScreen, RevealScreen, ResultScreen } from '@/components/screens';
+
+type Phase = 'loading' | 'login' | 'nickname' | 'home';
+type View = 'play' | 'reveal' | 'result';
+
+export default function Page() {
+  const api = getApi();
+  const [phase, setPhase] = useState<Phase>('loading');
+  const [view, setView] = useState<View>('play');
+  const [offset, setOffset] = useState(0); // 서버 시계와의 차이
+  const now = useNow(1000) + offset;
+  const round = currentRound(now);
+  const left = Math.max(0, Math.floor((deadline(round) - now) / 1000));
+
+  const [myPick, setMyPick] = useState<number | null>(null);
+  const [stats, setStats] = useState({ total: 0, lastHour: 0 });
+  const [shown, setShown] = useState<{ summary: Summary; mine: number | null } | null>(null);
+  const [lastClosed, setLastClosed] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const loadedRound = useRef<string | null>(null);
+
+  const say = useCallback((msg: string) => { setToast(msg); setTimeout(() => setToast(null), 2800); }, []);
+
+  // 로그인 상태
+  const checkAuth = useCallback(async () => {
+    const uid = await api.getUserId();
+    if (!uid) { setPhase('login'); return; }
+    const email = await api.getEmail();
+    if (email && !HANDONG_EMAIL.test(email)) {
+      await api.signOut();
+      setLoginError(koreanAuthError('HANDONG_ONLY'));
+      setPhase('login');
+      return;
+    }
+    const nick = await api.getNickname();
+    setPhase(nick ? 'home' : 'nickname');
+  }, [api]);
+  useEffect(() => {
+    // 구글 로그인에서 돌아왔을 때 실패 이유가 주소에 붙어 온다 (예: 한동대 계정이 아님)
+    const q = new URLSearchParams(window.location.search + '&' + window.location.hash.replace(/^#/, ''));
+    const e = q.get('error_description') || q.get('error');
+    if (e) {
+      setLoginError(koreanAuthError(e));
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+    checkAuth();
+    return api.onAuthChange(checkAuth);
+  }, [api, checkAuth]);
+
+  const openResult = useCallback(async (r: string, withReveal: boolean) => {
+    const [summary, mine] = await Promise.all([api.summary(r), api.getMyPick(r)]);
+    if (!summary) { say('아직 결과가 공개되지 않았어요.'); return; }
+    setShown({ summary, mine });
+    setView(withReveal ? 'reveal' : 'result');
+  }, [api, say]);
+
+  // 오늘 판 불러오기 (처음 + 밤 10시에 판이 바뀔 때)
+  useEffect(() => {
+    if (phase !== 'home') return;
+    if (loadedRound.current === round) return;
+    const previous = loadedRound.current;
+    loadedRound.current = round;
+    (async () => {
+      setMyPick(await api.getMyPick(round));
+      const lc = previous ?? (await api.lastClosedRound());
+      setLastClosed(lc);
+      if (!lc) return;
+      const mineThen = await api.getMyPick(lc);
+      if (previous) {
+        // 방금 마감된 판: 서버 시계 여유를 두고 결과를 가져온다
+        setTimeout(async () => {
+          if (mineThen) { seen.set(lc); openResult(lc, true); }
+          else say(`${roundLabel(lc)} 판 결과가 공개됐어요`);
+        }, 2500);
+      } else if (mineThen && !seen.get(lc)) {
+        seen.set(lc);
+        openResult(lc, true);
+      }
+    })();
+  }, [phase, round, api, openResult, say]);
+
+  // 참여 인원 새로고침
+  useEffect(() => {
+    if (phase !== 'home') return;
+    let alive = true;
+    const pull = async () => {
+      const s = await api.stats(round);
+      if (!alive) return;
+      setStats({ total: s.total, lastHour: s.lastHour });
+      setOffset((o) => (o === 0 ? s.serverNow - Date.now() : o));
+    };
+    pull();
+    const t = setInterval(pull, api.demo ? 4000 : 15000);
+    return () => { alive = false; clearInterval(t); };
+  }, [phase, round, api]);
+
+  const submit = async (n: number) => {
+    const r = await api.submitPick(n);
+    if (r.ok) { setMyPick(n); setStats((s) => ({ ...s, total: s.total + 1 })); say(`${n}(으)로 확정했어요. 밤 10시에 만나요!`); return; }
+    if (r.reason === 'already') { setMyPick(await api.getMyPick(round)); say('이미 오늘 숫자를 확정했어요.'); return; }
+    say('저장하지 못했어요. 다시 시도하세요.');
+  };
+
+  if (phase === 'loading') return <main className="app" />;
+  if (phase === 'login') return <LoginScreen key={loginError ?? ''} demo={api.demo} initialError={loginError} onGoogle={api.signInWithGoogle} onSend={api.sendCode} onVerify={api.verifyCode} />;
+  if (phase === 'nickname') return <NicknameScreen onSave={async (n) => { const e = await api.saveNickname(n); if (!e) setPhase('home'); return e; }} />;
+
+  return (
+    <>
+      {view === 'reveal' && shown ? (
+        <RevealScreen key={shown.summary.round} summary={shown.summary} mine={shown.mine} onDone={() => setView('result')} />
+      ) : view === 'result' && shown ? (
+        <ResultScreen summary={shown.summary} mine={shown.mine} onReplay={() => setView('reveal')} onBack={() => setView('play')} />
+      ) : myPick ? (
+        <SealedScreen round={round} left={left} count={stats.total} lastHour={stats.lastHour} mine={myPick} lastClosed={lastClosed} onShowLast={() => lastClosed && openResult(lastClosed, false)} />
+      ) : (
+        <PickScreen round={round} left={left} count={stats.total} lastHour={stats.lastHour} onSubmit={submit} lastClosed={lastClosed} onShowLast={() => lastClosed && openResult(lastClosed, false)} />
+      )}
+      {api.demo && view === 'play' && (
+        <button
+          className="linkbtn"
+          style={{ display: 'block', margin: '0 auto 24px', fontSize: 12 }}
+          onClick={() => { demoSeedYesterday(myPick ?? 92); openResult(addDays(round, -1), true); }}
+        >
+          데모: 밤 10시 공개 보기
+        </button>
+      )}
+      {toast && <div className="toast" role="status">{toast}</div>}
+    </>
+  );
+}
