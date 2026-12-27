@@ -32,9 +32,12 @@ export interface Api {
   lastClosedRound(): Promise<string | null>;
 }
 
-// Vercel에 붙여넣을 때 줄바꿈·공백이 섞이면 요청이 'Invalid value'로 실패한다. 공백을 모두 지운다.
-const URL = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\s/g, '').replace(/\/+$/, '') || undefined;
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.replace(/\s/g, '') || undefined;
+// Supabase 주소와 공개 키(anon). 브라우저에 원래 보이는 공개용 값이라 코드에 둔다.
+// (Vercel 환경변수에 잘못 붙여넣으면 로그인이 깨져서 환경변수는 쓰지 않음)
+// 가짜 데이터로 화면만 보려면 NEXT_PUBLIC_DEMO=1
+const DEMO = process.env.NEXT_PUBLIC_DEMO === '1';
+const URL: string | undefined = DEMO ? undefined : 'https://qqlkstbuposjhevnpaci.supabase.co';
+const KEY: string | undefined = DEMO ? undefined : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxbGtzdGJ1cG9zamhldm5wYWNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNzc2NDMsImV4cCI6MjExMzk1MzY0M30.9ldjLrF-gC8mrXFm1yi34oFK5csHkWSTpmNfHbD7G4o';
 
 export function koreanAuthError(msg: string): string {
   if (/HANDONG_ONLY|Database error saving new user|not allowed/i.test(msg)) return '한동대 계정(@handong.ac.kr, @handong.edu)으로만 들어올 수 있어요. 다른 구글 계정으로 로그인됐다면 한동대 계정을 골라주세요.';
