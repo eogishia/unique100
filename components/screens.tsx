@@ -121,7 +121,7 @@ export function LoginScreen({ demo, initialError, onGoogle, onSend, onVerify }: 
       <div className="login-foot">
         {mode === 'google' && (
           <>
-            <p className="small muted" style={{ margin: 0, lineHeight: 1.55 }}>한동대 메일로만 참여할 수 있어요.<br />한 사람이 한 계정으로만 참여할 수 있도록 하기 위해서예요.</p>
+            <p className="small muted" style={{ margin: 0, lineHeight: 1.55 }}>한 사람당 한 번씩만 참여할 수 있도록<br />학교 메일로 확인하고 있어요.</p>
             <button className="pill-btn" onClick={() => { setMode('email'); setErr(null); }}>메일 인증 코드로 시작하기</button>
             {demo && <p className="small muted" style={{ margin: 0 }}>미리보기예요. 가짜 데이터라 실제 기록에는 남지 않아요.</p>}
           </>
