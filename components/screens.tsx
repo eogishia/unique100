@@ -198,7 +198,7 @@ export function PickScreen({ round, left, count, lastHour, onSubmit, lastClosed,
         <p className="head" style={{ margin: 0, fontSize: 23, lineHeight: 1.25, textAlign: 'center' }}>아무와도 안 겹친<br /><span style={{ color: 'var(--yellow)' }}>가장 큰 숫자</span>가 이겨요</p>
       </div>
       <div className="grow" style={{ minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <span className={`entry ${entry ? 'on' : ''}`} aria-live="polite">{entry || '?'}</span>
+        <span className={`entry ${entry ? 'on' : 'empty'}`} aria-live="polite">{entry || '1~100'}</span>
         {err && <span className="small" style={{ position: 'absolute', bottom: 0, color: '#FF9CC6' }}>1부터 100까지만 고를 수 있어요</span>}
       </div>
       <div className="keypad">

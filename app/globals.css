@@ -167,6 +167,7 @@ button:disabled { cursor: default; }
 .key.zero { background: var(--pink); box-shadow: 0 5px 0 #9E0F5A; }
 .key.tool { background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.32); box-shadow: none; font-family: var(--body); font-size: 14px; font-weight: 700; }
 .entry { font-family: var(--num); font-size: clamp(48px, 7.5dvh, 92px); line-height: 1; color: rgba(255, 255, 255, 0.25); }
+.entry.empty { font-size: clamp(40px, 6dvh, 64px); color: rgba(255, 255, 255, 0.22); letter-spacing: 1px; }
 .entry.on { color: var(--yellow); text-shadow: 0 0 22px rgba(255, 230, 0, 0.7); }
 
 /* 확인 시트 */
