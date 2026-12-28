@@ -4,7 +4,7 @@ import { BackButton } from '@/components/BackButton';
 export const metadata: Metadata = { title: '개인정보처리방침 · 유니크 100' };
 
 // 문의를 받을 이메일. 바꾸려면 이 값만 고치면 됩니다.
-const CONTACT_EMAIL = 'kyongheon35@gmail.com';
+const CONTACT_EMAIL = 'kyongheon@naver.com';
 
 const sections: { title: string; body: string[] }[] = [
   {
