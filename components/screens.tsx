@@ -2,6 +2,7 @@
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { analyze, roundLabel, withRo, greedLevel, HANDONG_EMAIL, MAX_N } from '@/lib/game';
+import type { ShareData } from '@/lib/shareCard';
 import type { Summary } from '@/lib/api';
 import { FlipClock, Odometer, useBump, usePrefersReducedMotion } from './bits';
 
@@ -351,7 +352,8 @@ export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine
 }
 
 /* ─────────── 결과 ─────────── */
-export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Summary; mine: number | null; onReplay: () => void; onBack: () => void }) {
+export function ResultScreen({ summary, mine, onReplay, onBack, onShare }: { summary: Summary; mine: number | null; onReplay: () => void; onBack: () => void; onShare: (d: ShareData) => Promise<void> }) {
+  const [sharing, setSharing] = useState(false);
   const reduced = usePrefersReducedMotion();
   const a = useMemo(() => analyze(summary.counts, mine), [summary, mine]);
   const [roll, setRoll] = useState<number | null>(reduced ? null : 0);
@@ -457,6 +459,19 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
           <span><i style={{ background: 'var(--pink)' }} />내 숫자</span>
         </div>
       </div>
+      <button className="share-btn" style={{ flex: 'none', height: 52 }} disabled={sharing} onClick={async () => {
+        setSharing(true);
+        try {
+          await onShare({
+            date: shortDate(summary.round), total: a.total, winner: a.winner, winnerNickname: summary.winnerNickname ?? null,
+            mine, stamp: mine && a.myResult ? (stamp as ShareData['stamp']) : null, mineLine: mine && a.myResult ? mineLine : null,
+            greedWord: gl?.word ?? null, greedDesc: gl?.desc ?? null, myPct: a.myPct, myType: a.myType,
+          });
+        } finally { setSharing(false); }
+      }}>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" /><path d="M12 3v12" /><path d="M7 8l5-5 5 5" /></svg>
+        {sharing ? '결과 카드 만드는 중…' : '결과 공유하기'}
+      </button>
       <button className="cta" onClick={onBack}>오늘 게임으로 돌아가기</button>
       <button className="linkbtn" style={{ alignSelf: 'center' }} onClick={onReplay}>발표 다시 보기</button>
     </main>

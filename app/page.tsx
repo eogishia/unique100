@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getApi, seen, demoSeedYesterday, koreanAuthError, type Summary } from '@/lib/api';
+import { makeShareCard, shareText, type ShareData } from '@/lib/shareCard';
 import { currentRound, deadline, addDays, roundLabel, withRo, HANDONG_EMAIL } from '@/lib/game';
 import { useNow } from '@/components/bits';
 import { LoginScreen, NicknameScreen, PickScreen, SealedScreen, RevealScreen, ResultScreen } from '@/components/screens';
@@ -27,6 +28,29 @@ export default function Page() {
   const loadedRound = useRef<string | null>(null);
 
   const say = useCallback((msg: string) => { setToast(msg); setTimeout(() => setToast(null), 2800); }, []);
+  // 결과 공유: 결과 카드 이미지 + 문구. 공유창이 안 되면 이미지 저장 + 문구 복사
+  const shareResult = useCallback(async (d: ShareData) => {
+    const url = window.location.origin;
+    const text = shareText(d);
+    let blob: Blob | null = null;
+    try { blob = await makeShareCard(d); } catch { blob = null; }
+    const file = blob ? new File([blob], `unique100-${d.date.replace('.', '')}.png`, { type: 'image/png' }) : null;
+    if (file && navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: `${text}\n${url}`, title: 'UNIQUE 100' }); return; }
+      catch (e) { if ((e as Error).name === 'AbortError') return; }
+    }
+    if (navigator.share && !file) {
+      try { await navigator.share({ title: 'UNIQUE 100', text, url }); return; }
+      catch (e) { if ((e as Error).name === 'AbortError') return; }
+    }
+    if (blob) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = file!.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+    try { await navigator.clipboard.writeText(`${text}\n${url}`); say(blob ? '결과 카드를 저장하고 문구를 복사했어요' : '결과 문구를 복사했어요'); }
+    catch { say(blob ? '결과 카드를 저장했어요' : '공유하지 못했어요'); }
+  }, [say]);
   // 친구에게 링크 보내기: 휴대폰 공유창, 안 되면 링크 복사 (내 숫자는 넣지 않음)
   const share = useCallback(async () => {
     const url = window.location.origin;
@@ -137,7 +161,7 @@ export default function Page() {
       {view === 'reveal' && shown ? (
         <RevealScreen key={shown.summary.round} summary={shown.summary} mine={shown.mine} onDone={() => setView('result')} />
       ) : view === 'result' && shown ? (
-        <ResultScreen summary={shown.summary} mine={shown.mine} onReplay={() => setView('reveal')} onBack={() => setView('play')} />
+        <ResultScreen summary={shown.summary} mine={shown.mine} onReplay={() => setView('reveal')} onBack={() => setView('play')} onShare={shareResult} />
       ) : myPick ? (
         <SealedScreen round={round} left={left} count={stats.total} lastHour={stats.lastHour} mine={myPick} nickname={nickname} lastClosed={lastClosed} onShowLast={() => lastClosed && openResult(lastClosed, false)} onShare={share} />
       ) : (
