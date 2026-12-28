@@ -127,6 +127,11 @@ button:disabled { cursor: default; }
 .cta:disabled { background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.6); box-shadow: none; }
 .reveal-note { font-family: var(--head); font-weight: 400; font-size: 21px; letter-spacing: 0.3px; color: #fff; text-shadow: 0 2px 0 rgba(14, 3, 40, 0.6); }
 .reveal-note b { font-weight: 400; color: var(--yellow); text-shadow: 0 0 10px rgba(255, 230, 0, 0.55), 0 2px 0 #C4167F; }
+.winner-slot { min-height: 62px; display: flex; align-items: center; justify-content: center; }
+.winner-in { display: flex; flex-direction: column; align-items: center; gap: 2px; animation: winnerIn 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.winner-k { font-size: 13px; font-weight: 700; color: var(--muted); }
+.winner-v { font-family: var(--head); font-size: 28px; color: #fff; text-shadow: 0 0 12px rgba(255, 230, 0, 0.45), 0 2px 0 #C4167F; }
+@keyframes winnerIn { from { transform: translateY(10px) scale(0.9); opacity: 0; } to { transform: none; opacity: 1; } }
 .share-btn { flex: 1; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; border: 2px solid var(--pink-neon); background: rgba(255, 79, 166, 0.14); color: #fff; font-weight: 800; font-size: 15px; box-shadow: 0 0 12px rgba(255, 79, 166, 0.35); }
 .share-btn:active { transform: translateY(1px); }
 .pill-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.06); color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: none; }

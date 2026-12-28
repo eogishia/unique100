@@ -289,13 +289,9 @@ export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine
 
   const cur = MAX_N - Math.max(0, step);
   const curC = step >= 0 ? counts[cur - 1] : -1;
-  let out = 0;
-  for (let k = MAX_N; k > MAX_N - step - 1 && k >= 1; k--) if (counts[k - 1] >= 2) out += counts[k - 1];
   const isWin = !rolling && step >= 0 && curC === 1;
   const isBust = !rolling && curC >= 2;
   const heroClass = rolling ? 'rolling' : isWin ? 'win' : curC === 0 ? 'faint' : isBust ? 'dim' : '';
-  const pill = step < 0 ? ['', '곧 시작해요'] : rolling ? ['', '마지막 숫자 확인 중…'] : isWin ? ['win', cur === mine ? '내 숫자가 이겼어요!' : '혼자 고른 가장 큰 숫자'] : curC === 0 ? ['', '아무도 고르지 않았어요'] : ['bust', `${curC}명이 겹쳐서 탈락${cur === mine ? ' · 내 숫자' : ''}`];
-  const checked = step < 0 ? 0 : step + 1;
 
   return (
     <main className="app" style={{ gap: 12 }}>
@@ -304,16 +300,17 @@ export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine
         <span className="small muted">{total}명 참여</span>
       </div>
       <div className={`slot neon-gold ${isBust ? 'lights-off' : ''}`}>
-        <div style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 4 }}>
-          <div className="between" style={{ fontSize: 13, fontWeight: 700 }}>
-            <span>확인 {checked} / 100</span>
-            <span className="row" style={{ gap: 0 }}>탈락&nbsp;<Odometer value={out} style={{ fontSize: 15 }} />명</span>
-          </div>
-          <div className="gauge" style={{ height: 10 }}><div style={{ width: `${checked}%`, transition: 'width 0.12s linear' }} /></div>
-        </div>
         <span className="small muted" style={{ fontWeight: 700 }}>{rolling ? '두구두구…' : isWin ? '승리 숫자' : '100부터 하나씩 확인 중'}</span>
         <span key={isBust ? `b${step}` : 'h'} className={`hero ${heroClass} ${isBust ? 'shake' : ''}`}>{rolling ? rollNum : step < 0 ? 100 : cur}</span>
-        <span className={`pill ${pill[0]}`}>{pill[1]}</span>
+        <div className="winner-slot">
+          {isWin && (
+            <div className="winner-in">
+              <span className="winner-k">오늘의 우승자</span>
+              <span className="winner-v">{summary.winnerNickname ?? '익명'}{cur === mine ? ' (나)' : ''}</span>
+            </div>
+          )}
+          {done && !winner && <span className="winner-k" style={{ fontSize: 15 }}>오늘은 우승자가 없어요</span>}
+        </div>
       </div>
       <div className="board" aria-label="숫자판">
         {Array.from({ length: MAX_N }, (_, i) => MAX_N - i).map((k) => {
