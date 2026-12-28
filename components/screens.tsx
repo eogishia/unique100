@@ -296,8 +296,8 @@ export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine
   return (
     <main className="app" style={{ gap: 12 }}>
       <div className="between">
-        <span className="head" style={{ fontSize: 19 }}>{roundLabel(summary.round)} 결과 발표</span>
-        <span className="small muted">{total}명 참여</span>
+        <span className="head" style={{ fontSize: 19 }}><span className="episode" style={{ fontSize: 'inherit', marginRight: 6 }}>{shortDate(summary.round)}</span>결과 발표</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>{total}명 참여</span>
       </div>
       <div className={`slot neon-gold ${isBust ? 'lights-off' : ''}`}>
         <span className="small muted" style={{ fontWeight: 700 }}>{rolling ? '두구두구…' : isWin ? '승리 숫자' : '100부터 하나씩 확인 중'}</span>
@@ -326,7 +326,6 @@ export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine
         <span><i style={{ border: '1px solid rgba(255,255,255,0.4)' }} />아무도 안 고름</span>
         <span><i style={{ background: 'var(--yellow)' }} />승리 숫자</span>
         <span><i style={{ border: '2px solid #fff' }} />내 숫자</span>
-        <span><i style={{ border: '2px solid var(--pink)' }} />확인 중</span>
       </div>
       <div className="grow" />
       {done && <button className="cta" onClick={onDone}>{mine ? '내 결과 보기' : '결과 보기'}</button>}
