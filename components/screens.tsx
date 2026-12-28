@@ -428,13 +428,14 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
             })}
           </div>
           <div className="dist-tags below">
+            {mine && <i className="dist-arrow" style={{ left: `${mine - 0.5}%` }} />}
             {mine && <span className="dist-tag me" style={{ left: `clamp(22px, ${mine - 0.5}%, calc(100% - 22px))` }}>나 {mine}</span>}
           </div>
           <div className="between" style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255, 255, 255, 0.6)' }}><span>1</span><span>50</span><span>100</span></div>
         </div>
         <div className="legend" style={{ justifyContent: 'flex-start', gap: 16 }}>
           <span><i style={{ background: 'var(--yellow)' }} />승리 숫자</span>
-          <span><i style={{ border: '2px solid #fff' }} />내 숫자</span>
+          <span><i style={{ background: 'var(--pink)' }} />내 숫자</span>
         </div>
       </div>
       <button className="cta" onClick={onBack}>오늘 게임으로 돌아가기</button>
