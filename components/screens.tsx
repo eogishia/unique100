@@ -189,7 +189,6 @@ export function PickScreen({ round, left, count, lastHour, onSubmit, lastClosed,
         extra={lastClosed && <button className="pill-btn mini-pill" onClick={onShowLast}>지난 결과 ›</button>} />
       <div>
         <p className="head" style={{ margin: 0, fontSize: 23, lineHeight: 1.25 }}>아무와도 안 겹친 <span style={{ color: 'var(--yellow)' }}>가장 큰 숫자</span>가 이겨요</p>
-        <p className="small muted" style={{ margin: '2px 0 0' }}>확정하면 오늘은 바꿀 수 없어요</p>
       </div>
       <div className="grow" style={{ minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         <span className={`entry ${entry ? 'on' : ''}`} aria-live="polite">{entry || '?'}</span>
