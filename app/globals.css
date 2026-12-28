@@ -101,8 +101,8 @@ button:disabled { cursor: default; }
 .flip { display: flex; align-items: center; gap: 4px; perspective: 300px; }
 .flip-tile { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: clamp(42px, 6dvh, 52px); border-radius: 6px; background: linear-gradient(180deg, #2A0E66 0 50%, #1E0850 50% 100%); color: var(--yellow); font-family: var(--num); font-size: 32px; box-shadow: 0 3px 0 #0E0328; }
 .flip-tile::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(0, 0, 0, 0.6); }
-.flip-tile > span { display: inline-block; animation: flipIn 0.2s ease-out; transform-origin: center; }
-@keyframes flipIn { from { transform: rotateX(-90deg); } to { transform: rotateX(0); } }
+.flip-tile > span { display: inline-block; animation: flipIn 0.55s cubic-bezier(0.22, 0.9, 0.3, 1); transform-origin: center; }
+@keyframes flipIn { from { transform: perspective(200px) rotateX(-90deg); opacity: 0.4; } 60% { opacity: 1; } to { transform: perspective(200px) rotateX(0); } }
 .flip-colon { font-family: var(--num); font-size: 28px; color: var(--yellow); }
 .urgent .flip-tile, .urgent .flip-colon { color: #FF4F8B; }
 
