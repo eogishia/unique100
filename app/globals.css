@@ -135,6 +135,10 @@ button:disabled { cursor: default; }
 .share-btn { flex: 1; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; border: 2px solid var(--pink-neon); background: rgba(255, 79, 166, 0.14); color: #fff; font-weight: 800; font-size: 15px; box-shadow: 0 0 12px rgba(255, 79, 166, 0.35); }
 .share-btn:active { transform: translateY(1px); }
 .pill-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.06); color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: none; }
+.alt-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 12px; border: 0; background: rgba(255, 255, 255, 0.09); color: rgba(255, 255, 255, 0.88); font-size: 14px; font-weight: 700; }
+.alt-btn:active { background: rgba(255, 255, 255, 0.14); }
+.quiet-link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; font-size: 12px; color: rgba(255, 255, 255, 0.5); text-decoration: none; }
+.quiet-link:active { color: rgba(255, 255, 255, 0.8); }
 .mini-pill { height: 28px; padding: 0 12px; font-size: 12px; color: #fff; border-color: rgba(255, 255, 255, 0.35); }
 .small-pill { height: 30px; padding: 0 12px; font-size: 12px; opacity: 0.8; }
 .login p, .login label { text-align: center; }
