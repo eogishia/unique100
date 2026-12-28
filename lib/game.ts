@@ -20,6 +20,14 @@ export function withRo(n: number): string {
   return `${n}${euro ? '으로' : '로'}`;
 }
 
+/** 욕심 지수(b)를 말로: 0이면 고르게, 클수록 큰 숫자에 몰림. 평균 위치가 대략 50% → 67% → 80%로 올라가는 구간 */
+export function greedLevel(b: number): { step: 1 | 2 | 3 | 4; word: string; desc: string } {
+  if (b < 0.6) return { step: 1, word: '낮음', desc: '숫자가 고르게 흩어졌어요' };
+  if (b < 1.5) return { step: 2, word: '보통', desc: '큰 숫자 쪽으로 조금 몰렸어요' };
+  if (b < 3) return { step: 3, word: '높음', desc: '큰 숫자에 많이 몰렸어요' };
+  return { step: 4, word: '폭주', desc: '거의 다 큰 숫자를 노렸어요' };
+}
+
 export function addDays(key: string, n: number): string {
   const [y, m, d] = parse(key);
   return keyOf(new Date(Date.UTC(y, m - 1, d + n)));

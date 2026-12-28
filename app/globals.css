@@ -132,6 +132,14 @@ button:disabled { cursor: default; }
 .winner-k { font-size: 13px; font-weight: 700; color: var(--muted); }
 .winner-v { font-family: var(--head); font-size: 28px; color: #fff; text-shadow: 0 0 12px rgba(255, 230, 0, 0.45), 0 2px 0 #C4167F; }
 @keyframes winnerIn { from { transform: translateY(10px) scale(0.9); opacity: 0; } to { transform: none; opacity: 1; } }
+.sub-title { font-family: var(--head); font-size: 17px; color: #fff; letter-spacing: 0.3px; }
+.greed-word { font-family: var(--head); font-size: 38px; line-height: 1; color: var(--yellow); text-shadow: 0 0 12px rgba(255, 230, 0, 0.4), 0 2px 0 #C4167F; }
+.greed-steps { display: flex; align-items: flex-end; gap: 5px; }
+.greed-steps i { width: 12px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); }
+.greed-steps i.on { background: var(--yellow); box-shadow: 0 0 8px rgba(255, 230, 0, 0.5); }
+.mypos { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.pos-track { position: relative; height: 10px; border-radius: 999px; background: linear-gradient(90deg, #2FE08A, var(--yellow) 55%, var(--red)); opacity: 0.9; }
+.pos-track i { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #1A0840; transform: translate(-50%, -50%); box-shadow: 0 0 10px rgba(255, 255, 255, 0.7); }
 .share-btn { flex: 1; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; border: 2px solid var(--pink-neon); background: rgba(255, 79, 166, 0.14); color: #fff; font-weight: 800; font-size: 15px; box-shadow: 0 0 12px rgba(255, 79, 166, 0.35); }
 .share-btn:active { transform: translateY(1px); }
 .pill-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.06); color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: none; }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyze, currentRound, deadline, addDays, fmtHMS, HANDONG_EMAIL, withRo } from './game';
+import { analyze, currentRound, deadline, addDays, fmtHMS, HANDONG_EMAIL, withRo, greedLevel } from './game';
 
 const at = (iso: string) => Date.parse(iso);
 
@@ -10,6 +10,10 @@ test('판 날짜: 한국 시각 밤 12시 전후로 바뀐다', () => {
   assert.equal(currentRound(at('2026-12-28T13:30:00Z')), '2026-12-28'); // 22:30 KST (예전엔 다음 날 판)
   assert.equal(currentRound(at('2026-12-27T16:00:00Z')), '2026-12-28'); // 01:00 KST
   assert.equal(currentRound(at('2026-12-31T15:30:00Z')), '2027-01-01'); // 연말 넘김
+});
+
+test('욕심 지수 단계', () => {
+  assert.deepEqual([0, 0.59, 0.6, 1.49, 1.5, 2.99, 3, 8].map((b) => greedLevel(b).step), [1, 1, 2, 2, 3, 3, 4, 4]);
 });
 
 test('숫자 뒤 조사', () => {

@@ -1,7 +1,7 @@
 'use client';
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { analyze, roundLabel, withRo, HANDONG_EMAIL, MAX_N } from '@/lib/game';
+import { analyze, roundLabel, withRo, greedLevel, HANDONG_EMAIL, MAX_N } from '@/lib/game';
 import type { Summary } from '@/lib/api';
 import { FlipClock, Odometer, useBump, usePrefersReducedMotion } from './bits';
 
@@ -347,8 +347,8 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
   }, [reduced]);
   const stampColor = a.myResult === 'win' ? 'var(--yellow)' : a.myResult === 'alive' ? '#2FE08A' : 'var(--red)';
   const stamp = a.myResult === 'win' ? '우승' : a.myResult === 'alive' ? '생존' : '탈락';
-  const mineLine = a.myResult === 'win' ? '아무와도 안 겹치고 가장 컸어요. 우승!' : a.myResult === 'alive' ? '안 겹쳤지만, 더 큰 숫자가 끝까지 남았어요' : `${a.myCount - 1}명과 겹쳐서 탈락했어요`;
-  const lit = a.myPct ? Math.round((100 - a.myPct) / 5) : 0;
+  const mineLine = a.myResult === 'win' ? '아무와도 안 겹쳤어요' : a.myResult === 'alive' ? '더 큰 숫자에 밀렸어요' : `${a.myCount - 1}명과 겹쳤어요`;
+  const gl = a.greed !== null ? greedLevel(a.greed) : null;
   const maxC = Math.max(1, ...summary.counts);
   const winnerName = `${summary.winnerNickname ?? '익명'}${a.winner && a.winner === mine ? ' (나)' : ''}`;
   return (
@@ -378,28 +378,39 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
         <div className="card">
           <span className="num" style={{ fontSize: 48, lineHeight: 1, color: stampColor }}>{mine}</span>
           <div className="grow" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span className="small muted">내 숫자</span>
-            <span style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.4 }}>{mineLine}</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255, 255, 255, 0.85)' }}>내 숫자</span>
+            <span style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.4, whiteSpace: 'nowrap' }}>{mineLine}</span>
           </div>
           <span className="stamp" style={{ color: stampColor }}>{stamp}</span>
         </div>
       ) : (
         <div className="card"><span className="muted">이날은 참여하지 않았어요.</span></div>
       )}
-      <div className="sub">
-        <div className="between" style={{ alignItems: 'flex-end' }}>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span className="small muted">오늘의 욕심 지수</span>
-            <span className="num" style={{ fontSize: 40, lineHeight: 1.1, color: 'var(--yellow)' }}>{a.greed !== null ? a.greed.toFixed(1) : '-'}</span>
-          </div>
-          <span className="muted" style={{ fontSize: 14, textAlign: 'right', lineHeight: 1.45 }}>절반이<br /><strong style={{ color: '#fff' }}>{a.median} 이상</strong>을 선택했어요</span>
-        </div>
-        {mine && a.myPct !== null && (
+      <div className="sub" style={{ gap: 12 }}>
+        <span className="sub-title">오늘의 욕심 지수</span>
+        {gl ? (
           <>
-            <div className="meter">{Array.from({ length: 20 }, (_, i) => <span key={i} style={i < lit ? { background: i < 8 ? '#2FE08A' : i < 14 ? 'var(--yellow)' : 'var(--red)' } : undefined} />)}</div>
-            <div className="between small muted" style={{ fontSize: 12 }}><span>안정형</span><span>도전형</span></div>
-            <p style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>나는 위에서 {a.myPct}% · <span style={{ color: 'var(--yellow)' }}>{a.myType}</span></p>
+            <div className="between" style={{ alignItems: 'center' }}>
+              <span className="greed-word">{gl.word}</span>
+              <span className="greed-steps" aria-label={`4단계 중 ${gl.step}단계`}>
+                {[1, 2, 3, 4].map((i) => <i key={i} className={i <= gl.step ? 'on' : ''} style={{ height: 8 + i * 6 }} />)}
+              </span>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <span style={{ fontSize: 16, fontWeight: 700 }}>{gl.desc}</span>
+              <span style={{ fontSize: 14, fontWeight: 500, color: 'rgba(255, 255, 255, 0.8)' }}>절반이 {a.median} 이상을 골랐어요</span>
+            </div>
           </>
+        ) : <span className="muted">참여한 사람이 적어서 계산하지 않았어요</span>}
+        {mine && a.myPct !== null && (
+          <div className="mypos">
+            <div className="between" style={{ alignItems: 'baseline' }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255, 255, 255, 0.85)' }}>내 숫자 위치</span>
+              <span style={{ fontSize: 15, fontWeight: 800 }}>위에서 {a.myPct}% · <span style={{ color: 'var(--yellow)' }}>{a.myType}</span></span>
+            </div>
+            <div className="pos-track"><i style={{ left: `${100 - a.myPct}%` }} /></div>
+            <div className="between" style={{ fontSize: 12, fontWeight: 700, color: 'rgba(255, 255, 255, 0.7)' }}><span>안정형 · 작은 숫자</span><span>큰 숫자 · 도전형</span></div>
+          </div>
         )}
       </div>
       <button className="ghost" aria-expanded={showDist} onClick={() => setShowDist(!showDist)}>{showDist ? '숫자별 분포 접기' : '숫자별 분포 보기'}</button>
