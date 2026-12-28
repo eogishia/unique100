@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { BackButton } from '@/components/BackButton';
 
 export const metadata: Metadata = { title: '개인정보처리방침 · 유니크 100' };
 
@@ -46,7 +47,10 @@ const sections: { title: string; body: string[] }[] = [
 export default function Privacy() {
   return (
     <main className="app" style={{ gap: 18, paddingBottom: 48 }}>
-      <a href="/" className="logo" style={{ textDecoration: 'none' }}>UNIQUE 100</a>
+      <div className="between">
+        <BackButton className="pill-btn">‹ 돌아가기</BackButton>
+        <span className="logo" style={{ fontSize: 18 }}>UNIQUE 100</span>
+      </div>
       <h1 className="head" style={{ margin: 0, fontSize: 28, fontWeight: 400 }}>개인정보처리방침</h1>
       <p className="muted" style={{ margin: 0, lineHeight: 1.6 }}>
         유니크 100은 한동대 학생들이 하루 한 번 숫자를 고르는 개인 프로젝트 게임입니다. 꼭 필요한 정보만 모으고, 게임 말고는 쓰지 않습니다.
@@ -62,6 +66,7 @@ export default function Privacy() {
         <p style={{ margin: 0, lineHeight: 1.65 }}>{CONTACT_EMAIL}</p>
       </section>
       <p className="small muted" style={{ margin: 0 }}>시행일: 2026년 12월 28일</p>
+      <BackButton className="ghost">돌아가기</BackButton>
     </main>
   );
 }
