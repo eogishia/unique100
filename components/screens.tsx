@@ -12,11 +12,14 @@ function shortDate(round: string) {
   return `${m}.${String(d).padStart(2, '0')}`;
 }
 
-export function Header({ right }: { right: string }) {
+export function Header({ right, onLast }: { right: string; onLast?: (() => void) | null }) {
   return (
     <div className="between">
       <span className="logo">UNIQUE 100</span>
-      <span className="episode">{right}</span>
+      <span className="row" style={{ gap: 10 }}>
+        {onLast && <button className="pill-btn mini-pill" onClick={onLast}>지난 결과</button>}
+        <span className="episode">{right}</span>
+      </span>
     </div>
   );
 }
@@ -43,10 +46,10 @@ export function CountdownPanel({ label, left, count, lastHour, extra, bare }: { 
         <div className="between small muted" style={{ fontSize: 12 }}><span className="panel-label" style={{ fontSize: 14 }}>남은 시간</span><span>{leftPct}%</span></div>
         <div className="gauge"><div style={{ width: `${leftPct}%` }} /></div>
       </div>
-      <div className="row" style={{ fontSize: 14, fontWeight: 700 }}>
+      <div className={`row ${bare ? 'count-show' : ''}`} style={bare ? undefined : { fontSize: 14, fontWeight: 700 }}>
         <span className="dot" />
         <span className="row" style={{ gap: 0 }}>
-          오늘&nbsp;<Odometer value={count} style={{ fontSize: 18, color: 'var(--yellow)', marginRight: 2 }} />명이 숫자를 선택했어요
+          오늘&nbsp;<Odometer value={count} style={{ fontSize: bare ? 24 : 18, color: 'var(--yellow)', marginRight: 2 }} />명이 참여했어요
           <span className={`plus ${bump ? 'on' : ''}`} style={{ marginLeft: 6 }}>+1</span>
         </span>
       </div>
@@ -106,7 +109,10 @@ export function LoginScreen({ demo, initialError, onGoogle, onSend, onVerify }: 
           <button className="cta cta-google" disabled={busy} onClick={google}><span className="g-badge" aria-hidden="true"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>{busy ? '구글로 이동하는 중…' : '한동대 메일로 시작하기'}</button>
           <p className="small muted" style={{ margin: 0, lineHeight: 1.55 }}>한 사람당 한 번씩만 참여할 수 있도록<br />학교 메일로 확인하고 있어요.</p>
           {err && <p className="error" style={{ margin: 0 }}>{err}</p>}
-          <button className="alt-btn" style={{ alignSelf: 'center', marginTop: 4 }} onClick={() => { setMode('email'); setErr(null); }}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>메일 인증 코드로 시작하기</button>
+          <div className="fallback">
+            <span className="fallback-q">구글 로그인이 안 되나요?</span>
+            <button className="alt-btn" style={{ alignSelf: 'center' }} onClick={() => { setMode('email'); setErr(null); }}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>메일 코드로 시작하기</button>
+          </div>
         </div>
       )}
       {mode === 'email' && (
@@ -186,11 +192,10 @@ export function PickScreen({ round, left, count, lastHour, onSubmit, lastClosed,
   const submit = async () => { setBusy(true); await onSubmit(n); setBusy(false); setConfirm(false); };
   return (
     <main className="app">
-      <Header right={shortDate(round)} />
-      <CountdownPanel label="마감까지" left={left} count={count} lastHour={lastHour}
-        extra={lastClosed && <button className="pill-btn mini-pill" onClick={onShowLast}>지난 결과 ›</button>} />
+      <Header right={shortDate(round)} onLast={lastClosed ? onShowLast : null} />
+      <CountdownPanel label="마감까지" left={left} count={count} lastHour={lastHour} />
       <div>
-        <p className="head" style={{ margin: 0, fontSize: 23, lineHeight: 1.25 }}>아무와도 안 겹친 <span style={{ color: 'var(--yellow)' }}>가장 큰 숫자</span>가 이겨요</p>
+        <p className="head" style={{ margin: 0, fontSize: 23, lineHeight: 1.25, textAlign: 'center' }}>아무와도 안 겹친<br /><span style={{ color: 'var(--yellow)' }}>가장 큰 숫자</span>가 이겨요</p>
       </div>
       <div className="grow" style={{ minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         <span className={`entry ${entry ? 'on' : ''}`} aria-live="polite">{entry || '?'}</span>
@@ -229,7 +234,7 @@ export function SealedScreen({ round, left, count, lastHour, mine, nickname, las
 }) {
   return (
     <main className="app" style={{ gap: 16 }}>
-      <Header right={shortDate(round)} />
+      <Header right={shortDate(round)} onLast={lastClosed ? onShowLast : null} />
       <CountdownPanel bare label="결과 발표까지" left={left} count={count} lastHour={lastHour} />
       <div className="ticket">
         <div className="ticket-head"><span className="ticket-title">참가 번호표</span><span>{roundLabel(round)}</span></div>
@@ -245,13 +250,11 @@ export function SealedScreen({ round, left, count, lastHour, mine, nickname, las
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, marginTop: 6 }}>
         <span className="reveal-note">결과는 <b>밤 12시</b>에 발표돼요</span>
       </div>
-      <div className="grow" />
-      <div className="row" style={{ gap: 8 }}>
+      <div className="row" style={{ gap: 8, marginTop: 4 }}>
         <button className="share-btn" onClick={onShare}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" /><path d="M12 3v12" /><path d="M7 8l5-5 5 5" /></svg>
           친구에게 링크 보내기
         </button>
-        {lastClosed && <button className="ghost" style={{ height: 44, padding: '0 14px', fontSize: 14, flex: 'none' }} onClick={onShowLast}>지난 결과</button>}
       </div>
     </main>
   );
@@ -264,34 +267,32 @@ export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine
   const winner = summary.winnerN;
   const end = winner ? MAX_N - winner : MAX_N - 1; // 마지막으로 확인할 칸까지의 단계
   const [step, setStep] = useState(-1);
-  const [rolling, setRolling] = useState(false);
-  const [rollNum, setRollNum] = useState(0);
   const [done, setDone] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
     if (reduced) { setStep(end); setDone(true); return; }
+    // 100부터 한 칸씩. 승리 숫자에 가까워질수록 점점 느려진다 (마지막 7칸)
     const later = (f: () => void, ms: number) => timers.current.push(setTimeout(f, ms));
-    let s = -1;
-    const tickT = setInterval(() => {
-      s += 1;
-      if (s >= end) {
-        clearInterval(tickT);
-        if (winner) {
-          setStep(end - 1); setRolling(true);
-          const spin = setInterval(() => setRollNum(1 + Math.floor(Math.random() * MAX_N)), 45);
-          later(() => { clearInterval(spin); setRolling(false); setStep(end); later(() => setDone(true), 700); }, 1200);
-        } else { setStep(end); later(() => setDone(true), 700); }
-      } else setStep(s);
-    }, 140);
-    return () => { clearInterval(tickT); timers.current.forEach(clearTimeout); timers.current = []; };
-  }, [reduced, end, winner]);
+    const delayFor = (s: number) => {
+      const left = end - s; // 이 칸 다음으로 남은 칸 수
+      return left > 7 ? 140 : 140 + (8 - left) * 105;
+    };
+    const tick = (s: number) => {
+      setStep(s);
+      if (s >= end) { later(() => setDone(true), 900); return; }
+      later(() => tick(s + 1), delayFor(s));
+    };
+    later(() => tick(0), 600);
+    return () => { timers.current.forEach(clearTimeout); timers.current = []; };
+  }, [reduced, end]);
 
   const cur = MAX_N - Math.max(0, step);
   const curC = step >= 0 ? counts[cur - 1] : -1;
-  const isWin = !rolling && step >= 0 && curC === 1;
-  const isBust = !rolling && curC >= 2;
-  const heroClass = rolling ? 'rolling' : isWin ? 'win' : curC === 0 ? 'faint' : isBust ? 'dim' : '';
+  const isWin = step >= 0 && curC === 1;
+  const isBust = curC >= 2;
+  const near = step >= 0 && !isWin && end - step <= 7; // 승리 숫자 직전, 느려지는 구간
+  const heroClass = isWin ? 'win' : curC === 0 ? 'faint' : isBust ? 'dim' : '';
 
   return (
     <main className="app" style={{ gap: 12 }}>
@@ -300,8 +301,8 @@ export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine
         <span style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>{total}명 참여</span>
       </div>
       <div className={`slot neon-gold ${isBust ? 'lights-off' : ''}`}>
-        <span className="small muted" style={{ fontWeight: 700 }}>{rolling ? '두구두구…' : isWin ? '승리 숫자' : '100부터 하나씩 확인 중'}</span>
-        <span key={isBust ? `b${step}` : 'h'} className={`hero ${heroClass} ${isBust ? 'shake' : ''}`}>{rolling ? rollNum : step < 0 ? 100 : cur}</span>
+        <span className="small muted" style={{ fontWeight: 700 }}>{isWin ? '승리 숫자' : near ? '두구두구…' : '100부터 하나씩 확인 중'}</span>
+        <span key={isBust ? `b${step}` : 'h'} className={`hero ${heroClass} ${isBust ? 'shake' : ''}`}>{step < 0 ? 100 : cur}</span>
         <div className="winner-slot">
           {isWin && (
             <div className="winner-in">
@@ -314,7 +315,7 @@ export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine
       </div>
       <div className="board" aria-label="숫자판">
         {Array.from({ length: MAX_N }, (_, i) => MAX_N - i).map((k) => {
-          const isChecked = step >= 0 && MAX_N - k <= step && !(rolling && k === cur);
+          const isChecked = step >= 0 && MAX_N - k <= step;
           const c = counts[k - 1];
           const cls = !isChecked ? '' : c === 0 ? 'empty' : c === 1 ? 'win' : 'bust';
           const now = !done && step >= 0 && k === cur && c !== 1;
@@ -417,7 +418,7 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
         <div className="dist">
           {a.winner && <i className="dist-guide" style={{ left: `${a.winner - 0.5}%` }} />}
           <div className="dist-tags">
-            {a.winner && <span className="dist-tag win" style={{ left: `clamp(16px, ${a.winner - 0.5}%, calc(100% - 16px))` }}>{a.winner}</span>}
+            {a.winner && <span className="dist-tag win" style={{ left: `clamp(16px, ${a.winner - 0.5}%, calc(100% - 16px))` }}><svg className="crown" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><path d="M2 14 L1 3 L7 8 L12 1 L17 8 L23 3 L22 14 Z" fill="currentColor" stroke="#C4167F" strokeWidth="1.2" strokeLinejoin="round" /><circle cx="1" cy="3" r="1.6" fill="currentColor" /><circle cx="12" cy="1.4" r="1.6" fill="currentColor" /><circle cx="23" cy="3" r="1.6" fill="currentColor" /></svg>{a.winner}</span>}
           </div>
           <div className="bars" role="img" aria-label="숫자별로 고른 사람 수">
             {summary.counts.map((c, i) => {
