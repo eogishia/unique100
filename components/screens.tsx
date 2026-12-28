@@ -242,8 +242,7 @@ export function SealedScreen({ round, left, count, lastHour, mine, nickname, las
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, marginTop: 6 }}>
-        <span className="small muted">결과는 밤 12시에 발표돼요</span>
-        <p className="head" style={{ margin: 0, fontSize: 20, textAlign: 'center' }}>나와 같은 숫자를 고른 사람이 없기를</p>
+        <span style={{ fontSize: 16, fontWeight: 700, color: "rgba(255, 255, 255, 0.88)" }}>결과는 밤 12시에 발표돼요</span>
       </div>
       <div className="grow" />
       {lastClosed && <button className="pill-btn" style={{ alignSelf: 'center' }} onClick={onShowLast}>지난 결과 보기 ›</button>}
