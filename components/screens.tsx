@@ -280,7 +280,11 @@ export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine
     };
     const tick = (s: number) => {
       setStep(s);
-      if (s >= end) { later(() => setDone(true), 900); return; }
+      if (s >= end) {
+        if (winner) { try { navigator.vibrate?.([70, 50, 160]); } catch { /* 무시 */ } }
+        later(() => setDone(true), 1600);
+        return;
+      }
       later(() => tick(s + 1), delayFor(s));
     };
     later(() => tick(0), 600);
@@ -296,13 +300,14 @@ export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine
 
   return (
     <main className="app" style={{ gap: 12 }}>
-      <div className="between">
-        <span className="head" style={{ fontSize: 19 }}><span className="episode" style={{ fontSize: 'inherit', marginRight: 6 }}>{shortDate(summary.round)}</span>결과 발표</span>
-        <span style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>{total}명 참여</span>
+      <div className="reveal-head">
+        <span className="episode" style={{ fontSize: 18 }}>{shortDate(summary.round)}</span>
+        <span className="reveal-title">결과 발표</span>
       </div>
-      <div className={`slot neon-gold ${isBust ? 'lights-off' : ''}`}>
+      <div className={`slot neon-gold ${isBust ? 'lights-off' : ''} ${isWin && !reduced ? 'boom' : ''}`}>
+        {isWin && !reduced && <div className="rays" aria-hidden="true" />}
         <span className="small muted" style={{ fontWeight: 700 }}>{isWin ? '승리 숫자' : near ? '두구두구…' : '100부터 하나씩 확인 중'}</span>
-        <span key={isBust ? `b${step}` : 'h'} className={`hero ${heroClass} ${isBust ? 'shake' : ''}`}>{step < 0 ? 100 : cur}</span>
+        <span key={isWin ? 'win' : isBust ? `b${step}` : 'h'} className={`hero ${heroClass} ${isBust ? 'shake' : ''} ${isWin && !reduced ? 'pop' : ''}`}>{step < 0 ? 100 : cur}</span>
         <div className="winner-slot">
           {isWin && (
             <div className="winner-in">
@@ -313,6 +318,7 @@ export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine
           {done && !winner && <span className="winner-k" style={{ fontSize: 15 }}>오늘은 우승자가 없어요</span>}
         </div>
       </div>
+      <div className="board-head"><span>숫자판</span><span>{total}명 참여</span></div>
       <div className="board" aria-label="숫자판">
         {Array.from({ length: MAX_N }, (_, i) => MAX_N - i).map((k) => {
           const isChecked = step >= 0 && MAX_N - k <= step;
@@ -328,6 +334,16 @@ export function RevealScreen({ summary, mine, onDone }: { summary: Summary; mine
         <span><i style={{ background: 'var(--yellow)' }} />승리 숫자</span>
         <span><i style={{ border: '2px solid #fff' }} />내 숫자</span>
       </div>
+      {isWin && !reduced && (
+        <div className="celebrate" aria-hidden="true">
+          <div className="flash" />
+          {Array.from({ length: 40 }, (_, i) => {
+            const x = (i * 37) % 100, d = 0.9 + ((i * 53) % 10) / 10, delay = ((i * 29) % 12) / 20, rot = (i * 71) % 360;
+            const col = ['var(--yellow)', 'var(--pink)', '#fff', '#2FE08A'][i % 4];
+            return <i key={i} style={{ left: `${x}%`, background: col, animationDuration: `${d + 1}s`, animationDelay: `${delay}s`, transform: `rotate(${rot}deg)` }} />;
+          })}
+        </div>
+      )}
       <div className="grow" />
       {done && <button className="cta" onClick={onDone}>{mine ? '내 결과 보기' : '결과 보기'}</button>}
     </main>
@@ -349,6 +365,11 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
   const stamp = a.myResult === 'win' ? '우승' : a.myResult === 'alive' ? '생존' : '탈락';
   const mineLine = a.myResult === 'win' ? '아무와도 안 겹쳤어요' : a.myResult === 'alive' ? '더 큰 숫자에 밀렸어요' : `${a.myCount - 1}명과 겹쳤어요`;
   const gl = a.greed !== null ? greedLevel(a.greed) : null;
+  // 내 표 가로 위치: 막대 위가 기본, 승리 표와 가까우면 옆으로 비켜서
+  const myX = mine ? `${mine - 0.5}%` : '0%';
+  const wX = a.winner ? `${a.winner - 0.5}%` : null;
+  const myTagLeft = !mine ? undefined
+    : `clamp(18px, ${wX && a.winner ? (mine > a.winner ? `max(${myX}, calc(${wX} + 40px))` : `min(${myX}, calc(${wX} - 40px))`) : myX}, calc(100% - 18px))`;
   const maxC = Math.max(1, ...summary.counts);
   const winnerName = `${summary.winnerNickname ?? '익명'}${a.winner && a.winner === mine ? ' (나)' : ''}`;
   return (
@@ -417,8 +438,10 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
         <span className="sub-title">숫자별 분포</span>
         <div className="dist">
           {a.winner && <i className="dist-guide" style={{ left: `${a.winner - 0.5}%` }} />}
+          {mine && mine !== a.winner && <i className="dist-guide me" style={{ left: `${mine - 0.5}%` }} />}
           <div className="dist-tags">
-            {a.winner && <span className="dist-tag win" style={{ left: `clamp(16px, ${a.winner - 0.5}%, calc(100% - 16px))` }}><svg className="crown" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><path d="M2 14 L1 3 L7 8 L12 1 L17 8 L23 3 L22 14 Z" fill="currentColor" stroke="#C4167F" strokeWidth="1.2" strokeLinejoin="round" /><circle cx="1" cy="3" r="1.6" fill="currentColor" /><circle cx="12" cy="1.4" r="1.6" fill="currentColor" /><circle cx="23" cy="3" r="1.6" fill="currentColor" /></svg>{a.winner}</span>}
+            {a.winner && <span className="dist-tag win" style={{ left: `clamp(16px, ${a.winner - 0.5}%, calc(100% - 16px))` }}><svg className="crown" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><path d="M2 14 L1 3 L7 8 L12 1 L17 8 L23 3 L22 14 Z" fill="currentColor" stroke="#C4167F" strokeWidth="1.2" strokeLinejoin="round" /><circle cx="1" cy="3" r="1.6" fill="currentColor" /><circle cx="12" cy="1.4" r="1.6" fill="currentColor" /><circle cx="23" cy="3" r="1.6" fill="currentColor" /></svg>{a.winner}{mine === a.winner && <span className="my-label">MY</span>}</span>}
+            {mine && mine !== a.winner && <span className="dist-tag me" style={{ left: myTagLeft }}><span className="my-label">MY</span>{mine}</span>}
           </div>
           <div className="bars" role="img" aria-label="숫자별로 고른 사람 수">
             {summary.counts.map((c, i) => {
@@ -426,10 +449,6 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
               const cls = k === a.winner ? 'win' : c === 0 ? 'none' : '';
               return <span key={k} title={`${k}: ${c}명`} className={`${cls} ${k === mine ? 'mine' : ''}`} style={{ height: `${c ? Math.max(6, (c / maxC) * 100) : 3}%` }} />;
             })}
-          </div>
-          <div className="dist-tags below">
-            {mine && <i className="dist-arrow" style={{ left: `${mine - 0.5}%` }} />}
-            {mine && <span className="dist-tag me" style={{ left: `clamp(22px, ${mine - 0.5}%, calc(100% - 22px))` }}>나 {mine}</span>}
           </div>
           <div className="between" style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255, 255, 255, 0.6)' }}><span>1</span><span>50</span><span>100</span></div>
         </div>
