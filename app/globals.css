@@ -44,6 +44,7 @@ button:disabled { cursor: default; }
 
 /* 헤더 */
 .logo { font-family: var(--num); font-size: 22px; color: var(--yellow); text-shadow: 3px 3px 0 var(--pink); }
+.episode { font-family: var(--head); font-size: 20px; color: var(--yellow); letter-spacing: 0.5px; text-shadow: 0 0 10px rgba(255, 230, 0, 0.4), 0 2px 0 #C4167F; }
 .chip { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--pink); background: rgba(255, 46, 147, 0.22); }
 .linkbtn { background: none; border: 0; padding: 4px 0; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 
