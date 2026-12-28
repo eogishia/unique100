@@ -51,7 +51,7 @@ export function fmtHMS(sec: number): string {
 
 export const HANDONG_EMAIL = /@(handong\.ac\.kr|handong\.edu)$/i;
 
-export type PlayType = '도전형' | '균형형' | '안정형';
+export type PlayType = '도전형' | '균형형' | '안전형';
 
 export interface Analysis {
   total: number;
@@ -97,7 +97,7 @@ export function analyze(counts: number[], mine: number | null = null): Analysis 
     let higher = 0;
     for (let k = mine + 1; k <= MAX_N; k++) higher += c[k];
     myPct = Math.max(1, Math.round(((higher + myCount / 2) / total) * 100));
-    myType = myPct <= 15 ? '도전형' : myPct <= 45 ? '균형형' : '안정형';
+    myType = myPct <= 15 ? '도전형' : myPct <= 45 ? '균형형' : '안전형';
     myResult = mine === winner ? 'win' : myCount === 1 ? 'alive' : 'bust';
   }
   return { total, winner, uniqueCount, greed, median, mine, myCount, myPct, myType, myResult };

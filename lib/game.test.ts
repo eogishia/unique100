@@ -63,7 +63,7 @@ test('내 위치와 유형', () => {
   for (let k = 1; k <= 100; k++) counts[k - 1] = 1;
   assert.equal(analyze(counts, 100).myType, '도전형');
   assert.equal(analyze(counts, 70).myType, '균형형');
-  assert.equal(analyze(counts, 10).myType, '안정형');
+  assert.equal(analyze(counts, 10).myType, '안전형');
 });
 
 test('한동대 메일만', () => {

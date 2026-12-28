@@ -338,7 +338,6 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
   const reduced = usePrefersReducedMotion();
   const a = useMemo(() => analyze(summary.counts, mine), [summary, mine]);
   const [roll, setRoll] = useState<number | null>(reduced ? null : 0);
-  const [showDist, setShowDist] = useState(false);
   useEffect(() => {
     if (reduced) { setRoll(null); return; }
     const spin = setInterval(() => setRoll(1 + Math.floor(Math.random() * MAX_N)), 45);
@@ -405,27 +404,38 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
         {mine && a.myPct !== null && (
           <div className="mypos">
             <div className="between" style={{ alignItems: 'baseline' }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255, 255, 255, 0.85)' }}>내 숫자 위치</span>
-              <span style={{ fontSize: 15, fontWeight: 800 }}>위에서 {a.myPct}% · <span style={{ color: 'var(--yellow)' }}>{a.myType}</span></span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255, 255, 255, 0.85)' }}>내 성향</span>
+              <span style={{ fontSize: 15, fontWeight: 800 }}>상위 {a.myPct}% · <span style={{ color: 'var(--yellow)' }}>{a.myType}</span></span>
             </div>
             <div className="pos-track"><i style={{ left: `${100 - a.myPct}%` }} /></div>
-            <div className="between" style={{ fontSize: 12, fontWeight: 700, color: 'rgba(255, 255, 255, 0.7)' }}><span>안정형 · 작은 숫자</span><span>큰 숫자 · 도전형</span></div>
+            <div className="between" style={{ fontSize: 12, fontWeight: 700, color: 'rgba(255, 255, 255, 0.7)' }}><span>안전형</span><span>도전형</span></div>
           </div>
         )}
       </div>
-      <button className="ghost" aria-expanded={showDist} onClick={() => setShowDist(!showDist)}>{showDist ? '숫자별 분포 접기' : '숫자별 분포 보기'}</button>
-      {showDist && (
-        <div className="sub" style={{ padding: '12px 12px 8px', gap: 6 }}>
+      <div className="sub" style={{ gap: 10 }}>
+        <span className="sub-title">숫자별 분포</span>
+        <div className="dist">
+          {a.winner && <i className="dist-guide" style={{ left: `${a.winner - 0.5}%` }} />}
+          <div className="dist-tags">
+            {a.winner && <span className="dist-tag win" style={{ left: `clamp(16px, ${a.winner - 0.5}%, calc(100% - 16px))` }}>{a.winner}</span>}
+          </div>
           <div className="bars" role="img" aria-label="숫자별로 고른 사람 수">
             {summary.counts.map((c, i) => {
               const k = i + 1;
-              const col = k === a.winner ? 'var(--yellow)' : c === 0 ? 'rgba(255,255,255,0.12)' : c === 1 ? '#fff' : 'var(--off)';
-              return <span key={k} title={`${k}: ${c}명`} style={{ display: 'block', height: `${c ? Math.max(6, (c / maxC) * 100) : 3}%`, background: col, outline: k === mine ? '2px solid var(--yellow)' : undefined, outlineOffset: 1 }} />;
+              const cls = k === a.winner ? 'win' : c === 0 ? 'none' : '';
+              return <span key={k} title={`${k}: ${c}명`} className={`${cls} ${k === mine ? 'mine' : ''}`} style={{ height: `${c ? Math.max(6, (c / maxC) * 100) : 3}%` }} />;
             })}
           </div>
-          <div className="between small muted" style={{ fontSize: 11 }}><span>1</span><span>50</span><span>100</span></div>
+          <div className="dist-tags below">
+            {mine && <span className="dist-tag me" style={{ left: `clamp(22px, ${mine - 0.5}%, calc(100% - 22px))` }}>나 {mine}</span>}
+          </div>
+          <div className="between" style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255, 255, 255, 0.6)' }}><span>1</span><span>50</span><span>100</span></div>
         </div>
-      )}
+        <div className="legend" style={{ justifyContent: 'flex-start', gap: 16 }}>
+          <span><i style={{ background: 'var(--yellow)' }} />승리 숫자</span>
+          <span><i style={{ border: '2px solid #fff' }} />내 숫자</span>
+        </div>
+      </div>
       <button className="cta" onClick={onBack}>오늘 게임으로 돌아가기</button>
       <button className="linkbtn" style={{ alignSelf: 'center' }} onClick={onReplay}>발표 다시 보기</button>
     </main>
