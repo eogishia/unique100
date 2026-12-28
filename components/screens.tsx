@@ -347,10 +347,10 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
   }, [reduced]);
   const stampColor = a.myResult === 'win' ? 'var(--yellow)' : a.myResult === 'alive' ? '#2FE08A' : 'var(--red)';
   const stamp = a.myResult === 'win' ? '우승' : a.myResult === 'alive' ? '생존' : '탈락';
-  const mineLine = a.myResult === 'win' ? '혼자 고른 가장 큰 숫자예요. 우승!' : a.myResult === 'alive' ? '혼자 골랐지만, 더 큰 숫자를 혼자 고른 사람이 있었어요' : `${a.myCount - 1}명과 겹쳐서 탈락했어요`;
+  const mineLine = a.myResult === 'win' ? '아무와도 안 겹치고 가장 컸어요. 우승!' : a.myResult === 'alive' ? '안 겹쳤지만, 더 큰 숫자가 끝까지 남았어요' : `${a.myCount - 1}명과 겹쳐서 탈락했어요`;
   const lit = a.myPct ? Math.round((100 - a.myPct) / 5) : 0;
   const maxC = Math.max(1, ...summary.counts);
-  const winnerName = a.winner && a.winner === mine ? '내가' : `${summary.winnerNickname ?? '누군가'}님이`;
+  const winnerName = `${summary.winnerNickname ?? '익명'}${a.winner && a.winner === mine ? ' (나)' : ''}`;
   return (
     <main className="app">
       <Header right={`${shortDate(summary.round)} 결과`} />
@@ -360,8 +360,18 @@ export function ResultScreen({ summary, mine, onReplay, onBack }: { summary: Sum
           <span className="win-num" style={roll !== null ? { filter: 'blur(1px)', opacity: 0.85 } : undefined}>{roll !== null ? roll : a.winner ?? '없음'}</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-          <span className="head" style={{ fontSize: 21, lineHeight: 1.25 }}>{a.winner ? `${winnerName} 이겼어요` : '오늘은 승자가 없어요'}</span>
-          <span className="small muted">{a.winner ? `${a.total}명 중 혼자 고른 가장 큰 숫자` : '모든 숫자가 누군가와 겹쳤어요'}</span>
+          {a.winner ? (
+            <>
+              <span className="winner-k">오늘의 우승자</span>
+              <span className="winner-v" style={{ fontSize: 24, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{winnerName}</span>
+              <span className="small muted">{a.total}명 중 단 한 명만 고른 숫자</span>
+            </>
+          ) : (
+            <>
+              <span className="head" style={{ fontSize: 21, lineHeight: 1.25 }}>오늘은 우승자가 없어요</span>
+              <span className="small muted">모든 숫자가 누군가와 겹쳤어요</span>
+            </>
+          )}
         </div>
       </div>
       {mine ? (
