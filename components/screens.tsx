@@ -44,7 +44,7 @@ export function CountdownPanel({ label, left, count, lastHour, extra, bare }: { 
           <span className={`plus ${bump ? 'on' : ''}`} style={{ marginLeft: 6 }}>+1</span>
         </span>
       </div>
-      <div className="feed"><span className="live">LIVE</span>{feed}</div>
+      {!bare && <div className="feed"><span className="live">LIVE</span>{feed}</div>}
     </div>
   );
 }
@@ -221,9 +221,9 @@ export function PickScreen({ round, left, count, lastHour, onSubmit, lastClosed,
 }
 
 /* ─────────── 확정 후 ─────────── */
-export function SealedScreen({ round, left, count, lastHour, mine, nickname, lastClosed, onShowLast }: {
+export function SealedScreen({ round, left, count, lastHour, mine, nickname, lastClosed, onShowLast, onShare }: {
   round: string; left: number; count: number; lastHour: number; mine: number; nickname: string | null;
-  lastClosed: string | null; onShowLast: () => void;
+  lastClosed: string | null; onShowLast: () => void; onShare: () => void;
 }) {
   return (
     <main className="app" style={{ gap: 16 }}>
@@ -244,7 +244,13 @@ export function SealedScreen({ round, left, count, lastHour, mine, nickname, las
         <span style={{ fontSize: 16, fontWeight: 700, color: "rgba(255, 255, 255, 0.88)" }}>결과는 밤 12시에 발표돼요</span>
       </div>
       <div className="grow" />
-      {lastClosed && <button className="pill-btn" style={{ alignSelf: 'center' }} onClick={onShowLast}>지난 결과 보기 ›</button>}
+      <div className="row" style={{ gap: 8 }}>
+        <button className="share-btn" onClick={onShare}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" /><path d="M12 3v12" /><path d="M7 8l5-5 5 5" /></svg>
+          친구에게 링크 보내기
+        </button>
+        {lastClosed && <button className="ghost" style={{ height: 44, padding: '0 14px', fontSize: 14, flex: 'none' }} onClick={onShowLast}>지난 결과</button>}
+      </div>
     </main>
   );
 }

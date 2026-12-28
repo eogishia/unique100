@@ -27,6 +27,17 @@ export default function Page() {
   const loadedRound = useRef<string | null>(null);
 
   const say = useCallback((msg: string) => { setToast(msg); setTimeout(() => setToast(null), 2800); }, []);
+  // 친구에게 링크 보내기: 휴대폰 공유창, 안 되면 링크 복사 (내 숫자는 넣지 않음)
+  const share = useCallback(async () => {
+    const url = window.location.origin;
+    const text = '아무와도 안 겹친 가장 큰 숫자를 골라라! 오늘 밤 12시에 결과 발표.';
+    if (navigator.share) {
+      try { await navigator.share({ title: 'UNIQUE 100', text, url }); return; }
+      catch (e) { if ((e as Error).name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(`${text}\n${url}`); say('링크를 복사했어요. 친구에게 붙여넣어 보내세요'); }
+    catch { say(url); }
+  }, [say]);
 
   // 로그인 상태
   const checkAuth = useCallback(async () => {
@@ -128,7 +139,7 @@ export default function Page() {
       ) : view === 'result' && shown ? (
         <ResultScreen summary={shown.summary} mine={shown.mine} onReplay={() => setView('reveal')} onBack={() => setView('play')} />
       ) : myPick ? (
-        <SealedScreen round={round} left={left} count={stats.total} lastHour={stats.lastHour} mine={myPick} nickname={nickname} lastClosed={lastClosed} onShowLast={() => lastClosed && openResult(lastClosed, false)} />
+        <SealedScreen round={round} left={left} count={stats.total} lastHour={stats.lastHour} mine={myPick} nickname={nickname} lastClosed={lastClosed} onShowLast={() => lastClosed && openResult(lastClosed, false)} onShare={share} />
       ) : (
         <PickScreen round={round} left={left} count={stats.total} lastHour={stats.lastHour} onSubmit={submit} lastClosed={lastClosed} onShowLast={() => lastClosed && openResult(lastClosed, false)} />
       )}
