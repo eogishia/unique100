@@ -124,6 +124,8 @@ button:disabled { cursor: default; }
 .cta { height: clamp(48px, 6.8dvh, 56px); border: 0; border-radius: 16px; font-family: var(--head); font-size: 21px; background: var(--yellow); color: #1A0644; box-shadow: 0 5px 0 #A89600; transition: transform 0.08s, box-shadow 0.08s; }
 .cta:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #A89600; }
 .cta:disabled { background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.6); box-shadow: none; }
+.reveal-note { font-family: var(--head); font-weight: 400; font-size: 21px; letter-spacing: 0.3px; color: #fff; text-shadow: 0 2px 0 rgba(14, 3, 40, 0.6); }
+.reveal-note b { font-weight: 400; color: var(--yellow); text-shadow: 0 0 10px rgba(255, 230, 0, 0.55), 0 2px 0 #C4167F; }
 .share-btn { flex: 1; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; border: 2px solid var(--pink-neon); background: rgba(255, 79, 166, 0.14); color: #fff; font-weight: 800; font-size: 15px; box-shadow: 0 0 12px rgba(255, 79, 166, 0.35); }
 .share-btn:active { transform: translateY(1px); }
 .pill-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.06); color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: none; }

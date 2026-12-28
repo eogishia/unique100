@@ -241,7 +241,7 @@ export function SealedScreen({ round, left, count, lastHour, mine, nickname, las
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, marginTop: 6 }}>
-        <span style={{ fontSize: 16, fontWeight: 700, color: "rgba(255, 255, 255, 0.88)" }}>결과는 밤 12시에 발표돼요</span>
+        <span className="reveal-note">결과는 <b>밤 12시</b>에 발표돼요</span>
       </div>
       <div className="grow" />
       <div className="row" style={{ gap: 8 }}>
