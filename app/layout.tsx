@@ -7,14 +7,14 @@ export const metadata: Metadata = {
   description: '1~100 중 아무와도 안 겹친 가장 큰 숫자가 이긴다. 매일 밤 12시 결과 발표.',
   openGraph: {
     title: 'UNIQUE 100 · 아무와도 안 겹친 가장 큰 숫자를 골라라',
-    description: '한동대 하루 한 판 숫자 게임. 매일 밤 12시 결과 발표.',
+    description: '오늘 밤 12시, 끝까지 살아남는 숫자는?',
     url: 'https://unique100.vercel.app',
     siteName: 'UNIQUE 100',
     locale: 'ko_KR',
     type: 'website',
-    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'UNIQUE 100 · 아무와도 안 겹친 가장 큰 숫자를 골라라' }],
+    images: [{ url: '/og-v2.jpg', width: 1200, height: 630, alt: 'UNIQUE 100 · 아무와도 안 겹친 가장 큰 숫자를 골라라' }],
   },
-  twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
+  twitter: { card: 'summary_large_image', images: ['/og-v2.jpg'] },
 };
 
 export const viewport: Viewport = {
